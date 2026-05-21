@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{admin/layout :: adminHead('Người dùng')}"></th:block></head>
+<body>
+<th:block th:replace="~{admin/layout :: sidebar('users')}"></th:block>
+<main class="admin-main">
+  <div class="admin-topbar">
+    <div><p style="font-size:12px;color:var(--gray-mid);letter-spacing:2px;margin-bottom:4px">QUẢN LÝ</p><h1>NGƯỜI DÙNG</h1></div>
+  </div>
+  <div class="flash-success" th:if="${success}" th:text="${success}"></div>
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>DANH SÁCH (<span th:text="${users.totalElements}">0</span>)</h3>
+    </div>
+    <table class="admin-table">
+      <thead><tr><th>ID</th><th>USERNAME</th><th>HỌ TÊN</th><th>EMAIL</th><th>VAI TRÒ</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead>
+      <tbody>
+        <tr th:each="u : ${users.content}">
+          <td style="color:var(--gray-mid)" th:text="${u.id}"></td>
+          <td style="font-weight:600" th:text="${u.username}"></td>
+          <td th:text="${u.fullName}"></td>
+          <td style="color:var(--gray-mid)" th:text="${u.email}"></td>
+          <td><span th:each="r : ${u.roles}"
+                    style="padding:3px 8px;background:rgba(255,255,255,0.08);border-radius:100px;
+                           font-size:11px;margin-right:4px;font-weight:600" th:text="${r}"></span></td>
+          <td><span class="status-badge"
+                    th:classappend="${u.status == 'ACTIVE'} ? 'status-active' : 'status-cancelled'"
+                    th:text="${u.status}"></span></td>
+          <td>
+            <form th:action="@{/admin/users/{id}/status(id=${u.id})}" method="post" style="display:flex;gap:8px">
+              <select name="status" class="form-control" style="padding:6px 10px;font-size:12px;width:auto">
+                <option value="ACTIVE"   th:selected="${u.status == 'ACTIVE'}">ACTIVE</option>
+                <option value="INACTIVE" th:selected="${u.status == 'INACTIVE'}">INACTIVE</option>
+                <option value="BANNED"   th:selected="${u.status == 'BANNED'}">BANNED</option>
+              </select>
+              <button type="submit" class="btn-outline" style="padding:6px 12px;font-size:12px">Cập nhật</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${users.totalElements == 0}">
+          <td colspan="7" style="text-align:center;color:var(--gray-mid);padding:48px">Không có người dùng nào</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

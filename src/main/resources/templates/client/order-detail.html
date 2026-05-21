@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments :: head('Đơn hàng #' + ${order.id})}"></th:block></head>
+<body>
+<th:block th:replace="~{fragments :: header}"></th:block>
+
+<div style="margin-top:var(--header-height);padding:var(--space-xl) 0;min-height:80vh;background:var(--white-soft)">
+  <div class="container" style="max-width:900px">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:32px">
+      <a th:href="@{/orders}" style="color:var(--gray-mid);text-decoration:none;font-size:14px">← Đơn hàng của tôi</a>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:32px">
+      <div>
+        <h1 style="font-family:var(--font-display);font-size:40px;letter-spacing:2px">
+          ĐƠN #<span th:text="${order.id}"></span>
+        </h1>
+        <p style="color:var(--gray-mid);font-size:14px;margin-top:4px"
+           th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy HH:mm')}"></p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <span style="padding:8px 18px;border-radius:100px;font-size:13px;font-weight:700;letter-spacing:1px"
+              th:style="${order.status == 'PENDING'}    ? 'background:#fff3cd;color:#856404' :
+                         (${order.status == 'COMPLETED'} ? 'background:#d1fae5;color:#065f46' :
+                         (${order.status == 'CANCELLED'} ? 'background:#fee2e2;color:#991b1b' :
+                         (${order.status == 'SHIPPING'}  ? 'background:#dbeafe;color:#1e40af' : 'background:#f3f4f6;color:#374151')))"
+              th:text="${order.status}"></span>
+        <!-- Cancel button -->
+        <form th:if="${order.status == 'PENDING'}" th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post"
+              onsubmit="return confirm('Bạn có chắc muốn huỷ đơn hàng này?')">
+          <button type="submit"
+                  style="padding:8px 18px;background:none;border:1.5px solid var(--accent);
+                         color:var(--accent);border-radius:100px;font-size:13px;font-weight:600;
+                         cursor:pointer;transition:all 0.2s"
+                  onmouseover="this.style.background='var(--accent)';this.style.color='white'"
+                  onmouseout="this.style.background='none';this.style.color='var(--accent)'">Huỷ đơn</button>
+        </form>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start">
+      <!-- Items -->
+      <div style="background:var(--white);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)">
+        <div style="padding:20px 24px;border-bottom:1px solid rgba(0,0,0,0.06)">
+          <h3 style="font-family:var(--font-display);font-size:18px;letter-spacing:1px">SẢN PHẨM</h3>
+        </div>
+        <div th:each="item : ${order.orderDetails}"
+             style="display:flex;gap:16px;padding:20px 24px;border-bottom:1px solid rgba(0,0,0,0.04);align-items:center">
+          <img th:src="${item.imageUrl}" th:alt="${item.productName}"
+               style="width:80px;height:80px;object-fit:cover;border-radius:var(--radius-sm);background:#f0f0ee;flex-shrink:0"
+               onerror="this.src='https://placehold.co/80x80/f0f0ee/999?text=?'"/>
+          <div style="flex:1;min-width:0">
+            <p style="font-weight:600;margin-bottom:4px" th:text="${item.productName}"></p>
+            <p style="font-size:13px;color:var(--gray-mid);margin-bottom:4px">
+              Size: <span th:text="${item.sizeName}"></span> | Màu: <span th:text="${item.colorName}"></span>
+            </p>
+            <p style="font-size:13px;color:var(--gray-mid)">x<span th:text="${item.quantity}"></span></p>
+          </div>
+          <div style="text-align:right">
+            <p style="font-size:13px;color:var(--gray-mid)"
+               th:text="${#numbers.formatDecimal(item.price,1,'COMMA',0,'POINT')} + 'đ / sp'"></p>
+            <p style="font-weight:700;color:var(--accent);font-size:16px"
+               th:text="${#numbers.formatDecimal(item.subtotal,1,'COMMA',0,'POINT')} + 'đ'"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div>
+        <div style="background:var(--white);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-sm);margin-bottom:16px">
+          <h3 style="font-family:var(--font-display);font-size:18px;letter-spacing:1px;margin-bottom:16px">THÔNG TIN</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
+            <div style="display:flex;justify-content:space-between">
+              <span style="color:var(--gray-mid)">Khách hàng</span>
+              <span style="font-weight:600" th:text="${order.userFullName}"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span style="color:var(--gray-mid)">Thanh toán</span>
+              <span th:text="${order.paymentMethodName}"></span>
+            </div>
+            <hr style="border:none;border-top:1px solid rgba(0,0,0,0.07)"/>
+            <div style="display:flex;justify-content:space-between">
+              <span style="color:var(--gray-mid)">Tạm tính</span>
+              <span th:text="${#numbers.formatDecimal(order.total,1,'COMMA',0,'POINT')} + 'đ'"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span style="color:var(--gray-mid)">Phí giao hàng</span>
+              <span style="color:green">Miễn phí</span>
+            </div>
+            <hr style="border:none;border-top:1px solid rgba(0,0,0,0.07)"/>
+            <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700">
+              <span>Tổng cộng</span>
+              <span style="color:var(--accent)"
+                    th:text="${#numbers.formatDecimal(order.total,1,'COMMA',0,'POINT')} + 'đ'"></span>
+            </div>
+          </div>
+        </div>
+        <a th:href="@{/shop}"
+           style="display:block;text-align:center;padding:14px;border:1.5px solid var(--black);
+                  border-radius:var(--radius-sm);font-family:var(--font-display);font-size:15px;
+                  letter-spacing:1.5px;color:var(--black);text-decoration:none;transition:all 0.2s"
+           onmouseover="this.style.background='var(--black)';this.style.color='white'"
+           onmouseout="this.style.background='transparent';this.style.color='var(--black)'">TIẾP TỤC MUA SẮM</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments :: footer}"></th:block>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

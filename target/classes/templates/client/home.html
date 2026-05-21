@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments :: head('Trang chủ')}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments :: header}"></th:block>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-slider">
+    <div class="slide active">
+      <div class="slide-bg" style="background-image:url('/images/banner.png')"></div>
+      <div class="slide-overlay"></div>
+      <div class="hero-content">
+        <span class="hero-tag">NEW SEASON 2026</span>
+        <h1>GIÀY<br>THỂ THAO</h1>
+        <p>Hiệu suất đỉnh cao — Phong cách không giới hạn</p>
+        <div class="hero-actions">
+          <a th:href="@{/shop}" class="btn-primary">MUA NGAY</a>
+          <a th:href="@{/shop(isSale=true)}" class="btn-ghost">XEM SALE</a>
+        </div>
+      </div>
+      <div class="hero-badge"><span class="badge-main">-50%</span><span class="badge-sub">GIẢM GIÁ</span></div>
+    </div>
+    <div class="slide">
+      <div class="slide-bg" style="background-image:url('/images/banner2.png')"></div>
+      <div class="slide-overlay"></div>
+      <div class="hero-content">
+        <span class="hero-tag">NEW COLLECTION</span>
+        <h1>RUN<br>FASTER</h1>
+        <p>Nike · Adidas · ASICS · Li-Ning</p>
+        <div class="hero-actions">
+          <a th:href="@{/shop}" class="btn-primary">KHÁM PHÁ</a>
+          <a th:href="@{/shop}" class="btn-ghost">XEM THÊM</a>
+        </div>
+      </div>
+    </div>
+    <button class="slider-btn prev" id="sliderPrev">&#10094;</button>
+    <button class="slider-btn next" id="sliderNext">&#10095;</button>
+    <div class="slider-dots"><span class="dot active"></span><span class="dot"></span></div>
+    <div class="scroll-hint"><div class="scroll-hint-line"></div><span>SCROLL</span></div>
+  </div>
+</section>
+
+<!-- BRAND STRIP -->
+<section style="background:var(--black);padding:20px 0;border-top:1px solid rgba(255,255,255,0.06)">
+  <div class="container" style="display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap">
+    <a th:each="b : ${brands}" th:href="@{/shop(brandId=${b.id})}" th:text="${b.name}"
+       style="font-family:var(--font-display);font-size:18px;letter-spacing:3px;
+              color:rgba(255,255,255,0.4);text-decoration:none;transition:color 0.3s"
+       onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.4)'"></a>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="products-section" th:if="${!#lists.isEmpty(featuredProducts)}">
+  <div class="container">
+    <div class="section-header reveal">
+      <div><span class="section-label">BỘ SƯU TẬP NỔI BẬT</span><h2 class="section-title">FEATURED</h2></div>
+      <a th:href="@{/shop}" class="view-all-link">Xem tất cả →</a>
+    </div>
+    <div class="product-grid stagger">
+      <div th:each="p,s : ${featuredProducts}" th:if="${s.index < 8}" class="product-card">
+        <div class="product-img">
+          <img th:if="${!#lists.isEmpty(p.images)}" th:src="${p.images[0].imageUrl}" class="img-main" th:alt="${p.name}" onerror="this.src='https://placehold.co/400x400/f0f0ee/999?text=?'"/>
+          <img th:unless="${!#lists.isEmpty(p.images)}" src="https://placehold.co/400x400/f0f0ee/999?text=?" class="img-main" th:alt="${p.name}"/>
+          <span class="product-badge new" th:if="${p.isFeatured}">FEATURED</span>
+          <span class="product-badge hot" th:if="${p.isHot}">HOT</span>
+          <span class="product-badge sale" th:if="${p.isSale}">SALE</span>
+          <button class="wishlist-btn">♡</button>
+          <button class="quick-add add-to-cart-btn" th:if="${!#lists.isEmpty(p.variants)}"
+                  th:data-variant-id="${p.variants[0].id}">+ THÊM VÀO GIỎ</button>
+        </div>
+        <div class="product-info">
+          <p class="product-brand" th:text="${p.brandName}"></p>
+          <h4 class="product-name"><a th:href="@{/product/{slug}(slug=${p.slug})}" th:text="${p.name}" style="color:inherit;text-decoration:none"></a></h4>
+          <div class="product-price">
+            <span class="price-current" th:text="${#numbers.formatDecimal(p.priceSale ?: p.price,1,'COMMA',0,'POINT')} + 'đ'"></span>
+            <span class="price-original" th:if="${p.priceSale != null}" th:text="${#numbers.formatDecimal(p.price,1,'COMMA',0,'POINT')} + 'đ'"></span>
+          </div>
+          <div class="product-colors">
+            <span th:each="v,vs : ${p.variants}" th:if="${vs.index < 5}"
+                  class="color-dot" th:style="'background:'+(v.colorCode ?: '#ccc')" th:title="${v.colorName}"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOT -->
+<section class="products-section" style="background:var(--black);padding:var(--space-xl) 0" th:if="${!#lists.isEmpty(hotProducts)}">
+  <div class="container">
+    <div class="section-header reveal">
+      <div><span class="section-label" style="color:var(--accent-2)">ĐANG HOT</span><h2 class="section-title" style="color:var(--white)">HOT RIGHT NOW 🔥</h2></div>
+      <a th:href="@{/shop}" class="view-all-link" style="color:var(--white);border-color:var(--white)">Xem tất cả →</a>
+    </div>
+    <div class="product-grid stagger">
+      <div th:each="p,s : ${hotProducts}" th:if="${s.index < 4}" class="product-card">
+        <div class="product-img">
+          <img th:if="${!#lists.isEmpty(p.images)}" th:src="${p.images[0].imageUrl}" class="img-main" th:alt="${p.name}" onerror="this.src='https://placehold.co/400x400/1a1a1a/555?text=Hot'"/>
+          <img th:unless="${!#lists.isEmpty(p.images)}" src="https://placehold.co/400x400/1a1a1a/555?text=Hot" class="img-main" th:alt="${p.name}"/>
+          <span class="product-badge hot">HOT</span>
+          <button class="wishlist-btn">♡</button>
+          <button class="quick-add add-to-cart-btn" th:if="${!#lists.isEmpty(p.variants)}" th:data-variant-id="${p.variants[0].id}">+ THÊM VÀO GIỎ</button>
+        </div>
+        <div class="product-info" style="background:var(--black-2)">
+          <p class="product-brand" th:text="${p.brandName}" style="color:var(--gray-mid)"></p>
+          <h4 class="product-name"><a th:href="@{/product/{slug}(slug=${p.slug})}" th:text="${p.name}" style="color:var(--white);text-decoration:none"></a></h4>
+          <div class="product-price"><span class="price-current" th:text="${#numbers.formatDecimal(p.price,1,'COMMA',0,'POINT')} + 'đ'"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SALE BANNER -->
+<section style="background:var(--accent);padding:60px 0;text-align:center">
+  <div class="container">
+    <h2 style="font-family:var(--font-display);font-size:clamp(40px,6vw,80px);color:var(--white);letter-spacing:3px;margin-bottom:12px">SALE LÊN ĐẾN 50%</h2>
+    <p style="color:rgba(255,255,255,0.85);font-size:16px;margin-bottom:28px">Hàng trăm sản phẩm giảm giá — số lượng có hạn!</p>
+    <a th:href="@{/shop(isSale=true)}" class="btn-ghost" style="border-color:white;color:white;font-size:16px;padding:16px 48px">MUA NGAY</a>
+  </div>
+</section>
+
+<th:block th:replace="~{fragments :: cartSidebar}"></th:block>
+<th:block th:replace="~{fragments :: footer}"></th:block>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script>
+(function(){
+  const slides=document.querySelectorAll('.slide'),dots=document.querySelectorAll('.slider-dots .dot');
+  let cur=0,timer;
+  function go(i){slides[cur].classList.remove('active');dots[cur].classList.remove('active');cur=(i+slides.length)%slides.length;slides[cur].classList.add('active');dots[cur].classList.add('active');}
+  function reset(){clearInterval(timer);timer=setInterval(()=>go(cur+1),5000);}
+  document.getElementById('sliderNext')?.addEventListener('click',()=>{go(cur+1);reset();});
+  document.getElementById('sliderPrev')?.addEventListener('click',()=>{go(cur-1);reset();});
+  dots.forEach((d,i)=>d.addEventListener('click',()=>{go(i);reset();}));
+  let tx=0;
+  document.querySelector('.hero')?.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+  document.querySelector('.hero')?.addEventListener('touchend',e=>{const diff=tx-e.changedTouches[0].clientX;if(Math.abs(diff)>50){go(diff>0?cur+1:cur-1);reset();}},{passive:true});
+  reset();
+  const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}}),{threshold:0.06});
+  document.querySelectorAll('.product-card').forEach((c,i)=>{c.style.transitionDelay=(i*0.07)+'s';obs.observe(c);});
+})();
+document.querySelectorAll('.wishlist-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.classList.toggle('active');b.textContent=b.classList.contains('active')?'♥':'♡';}));
+</script>
+</body>
+</html>

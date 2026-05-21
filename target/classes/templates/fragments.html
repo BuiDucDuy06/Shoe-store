@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<th:block th:fragment="head(pageTitle)">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title th:text="${pageTitle} + ' — MaxxSport'">MaxxSport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" th:href="@{/css/variables.css}"/>
+<link rel="stylesheet" th:href="@{/css/base.css}"/>
+<link rel="stylesheet" th:href="@{/css/header.css}"/>
+<link rel="stylesheet" th:href="@{/css/hero.css}"/>
+<link rel="stylesheet" th:href="@{/css/products.css}"/>
+<link rel="stylesheet" th:href="@{/css/cart.css}"/>
+<link rel="stylesheet" th:href="@{/css/footer.css}"/>
+<link rel="stylesheet" th:href="@{/css/animations.css}"/>
+</th:block>
+
+<!-- FRAGMENT: HEADER  (th:fragment="header") -->
+<header th:fragment="header" id="header">
+
+    <div class="header-top">
+        <a th:href="@{/}" class="logo-wrap">
+            <span class="logo-text">MAXX<span>SPORT</span></span>
+        </a>
+
+        <div class="search-wrap">
+            <form th:action="@{/search}" method="get">
+                <input type="text" name="keyword" placeholder="Tìm kiếm sản phẩm, thương hiệu..."
+                       th:value="${keyword}" id="searchInput" autocomplete="off"/>
+            </form>
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <div class="header-icons">
+            <!-- Account -->
+            <div style="position:relative">
+                <button class="icon-btn" id="accountBtn" title="Tài khoản">👤</button>
+                <div id="accountDropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);
+                     background:var(--black-2);border:1px solid rgba(255,255,255,0.08);
+                     border-top:2px solid var(--accent);min-width:180px;z-index:999;padding:8px 0;">
+                    <div sec:authorize="!isAuthenticated()" style="padding:4px 0">
+                        <a th:href="@{/login}" style="display:block;padding:10px 20px;color:var(--gray-light);
+                           font-size:14px;transition:color 0.2s">Đăng nhập</a>
+                        <a th:href="@{/register}" style="display:block;padding:10px 20px;color:var(--gray-light);
+                           font-size:14px;transition:color 0.2s">Đăng ký</a>
+                    </div>
+                    <div sec:authorize="isAuthenticated()" style="padding:4px 0">
+                        <div style="padding:10px 20px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:4px">
+                            <p style="font-size:12px;color:var(--gray-mid);margin-bottom:2px">Xin chào,</p>
+                            <p style="font-size:14px;font-weight:600;color:var(--white)" sec:authentication="name"></p>
+                        </div>
+                        <a th:href="@{/orders}" style="display:block;padding:10px 20px;color:var(--gray-light);font-size:14px">Đơn hàng của tôi</a>
+                        <div sec:authorize="hasAnyRole('ADMIN','STAFF')">
+                            <a th:href="@{/admin}" style="display:block;padding:10px 20px;color:var(--accent);font-size:14px">Admin Panel</a>
+                        </div>
+                        <form th:action="@{/logout}" method="post" style="padding:4px 20px 10px">
+                            <button type="submit" style="background:none;color:var(--gray-light);font-size:14px;
+                                    font-family:var(--font-body);cursor:pointer;padding:6px 0">Đăng xuất</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart -->
+            <button class="icon-btn" id="cartToggle" title="Giỏ hàng">
+                🛒
+                <span class="cart-badge" id="cartBadge">0</span>
+            </button>
+
+            <!-- Hamburger -->
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- NAV MENU -->
+    <nav class="header-menu" id="headerMenu">
+        <div class="menu-item">
+            <a href="#">NAM</a>
+            <div class="mega-menu">
+                <div class="mega-container">
+                    <div class="mega-column">
+                        <h4>Quần Áo</h4>
+                        <a th:href="@{/shop(gender='MALE',categoryId=1)}">Áo thun</a>
+                        <a th:href="@{/shop(gender='MALE')}">Hoodie &amp; Sweatshirt</a>
+                        <a th:href="@{/shop(gender='MALE')}">Quần short</a>
+                    </div>
+                    <div class="mega-column">
+                        <h4>Giày</h4>
+                        <a th:href="@{/shop(gender='MALE',categoryId=2)}">Running</a>
+                        <a th:href="@{/shop(gender='MALE')}">Lifestyle</a>
+                    </div>
+                    <div class="mega-column">
+                        <h4>Phụ Kiện</h4>
+                        <a th:href="@{/shop}">Mũ &amp; Nón</a>
+                        <a th:href="@{/shop}">Balo &amp; Túi</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="menu-item">
+            <a href="#">NỮ</a>
+            <div class="mega-menu">
+                <div class="mega-container">
+                    <div class="mega-column">
+                        <h4>Quần Áo</h4>
+                        <a th:href="@{/shop(gender='FEMALE')}">Áo thun</a>
+                        <a th:href="@{/shop(gender='FEMALE')}">Leggings</a>
+                        <a th:href="@{/shop(gender='FEMALE')}">Váy thể thao</a>
+                    </div>
+                    <div class="mega-column">
+                        <h4>Giày</h4>
+                        <a th:href="@{/shop(gender='FEMALE')}">Running</a>
+                        <a th:href="@{/shop(gender='FEMALE')}">Lifestyle</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="menu-item"><a th:href="@{/shop}">GIÀY</a></div>
+        <div class="menu-item"><a th:href="@{/shop}">PHỤ KIỆN</a></div>
+        <div th:each="brand : ${navBrands}" class="menu-item">
+            <a th:href="@{/shop(brandId=${brand.id})}" th:text="${brand.name}"></a>
+        </div>
+        <div class="menu-item"><a th:href="@{/shop(isSale=true)}" class="sale">SALE 🔥</a></div>
+    </nav>
+</header>
+
+<!-- FRAGMENT: CART SIDEBAR  (th:fragment="cartSidebar")-->
+<th:block th:fragment="cartSidebar">
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+        <div class="cart-header-left">
+            <h3 class="cart-title">GIỎ HÀNG</h3>
+            <span class="cart-count-label" id="cartCountLabel">0</span>
+        </div>
+        <button class="cart-close" id="cartClose">✕</button>
+    </div>
+    <div class="cart-items" id="cartItemsList">
+        <div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <h4>Giỏ hàng trống</h4>
+            <p>Hãy thêm sản phẩm yêu thích</p>
+        </div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+        <div class="cart-summary">
+            <div class="cart-summary-row">
+                <span>Tạm tính</span><span id="cartSubtotal">0đ</span>
+            </div>
+            <div class="cart-summary-row">
+                <span>Phí giao hàng</span><span style="color:green">Miễn phí</span>
+            </div>
+            <div class="cart-summary-row total">
+                <span>Tổng cộng</span>
+                <span class="price" id="cartTotalDisplay">0đ</span>
+            </div>
+        </div>
+        <a th:href="@{/orders/checkout}" class="btn-checkout" style="display:block;text-align:center;
+           text-decoration:none;padding:15px;background:var(--black);color:var(--white);
+           font-family:var(--font-display);font-size:16px;letter-spacing:2px;
+           border-radius:var(--radius-sm);transition:background 0.3s">THANH TOÁN NGAY</a>
+        <p class="secure-note">🔒 Thanh toán an toàn &amp; bảo mật</p>
+    </div>
+</div>
+</th:block>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <span class="logo-text" style="margin-bottom:12px;display:block">MAXX<span>SPORT</span></span>
+                <p>Thương hiệu thể thao hàng đầu Việt Nam — chất lượng cao cho mọi vận động viên.</p>
+                <div class="social-links">
+                    <a class="social-link" href="#">📘</a>
+                    <a class="social-link" href="#">📸</a>
+                    <a class="social-link" href="#">▶️</a>
+                    <a class="social-link" href="#">🎵</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h5>SẢN PHẨM</h5>
+                <ul>
+                    <li><a th:href="@{/shop(gender='MALE')}">Nam</a></li>
+                    <li><a th:href="@{/shop(gender='FEMALE')}">Nữ</a></li>
+                    <li><a th:href="@{/shop}">Giày</a></li>
+                    <li><a th:href="@{/shop}">Phụ kiện</a></li>
+                    <li><a th:href="@{/shop(isSale=true)}">Sale</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>HỖ TRỢ</h5>
+                <ul>
+                    <li><a href="#">Hướng dẫn mua hàng</a></li>
+                    <li><a href="#">Đổi trả hàng</a></li>
+                    <li><a th:href="@{/orders}">Tra cứu đơn hàng</a></li>
+                    <li><a href="#">Bảng size</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>LIÊN HỆ</h5>
+                <ul>
+                    <li><a href="#">📍 Tây Mỗ, Từ Liêm, Hà Nội</a></li>
+                    <li><a href="#">📞 01234 56789</a></li>
+                    <li><a href="#">✉️ maxxsport@gmail.com</a></li>
+                    <li><a href="#">⏰ 8:00 – 22:00 hàng ngày</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="footer-bottom">
+            <p>© 2026 MaxxSport. All rights reserved.</p>
+            <div class="footer-bottom-links">
+                <a href="#">Chính sách bảo mật</a>
+                <a href="#">Điều khoản sử dụng</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+<script th:src="@{/js/store.js}"></script>
+<script>
+window.addEventListener('scroll', () => {
+    document.getElementById('header')?.classList.toggle('scrolled', window.scrollY > 60);
+}, {passive:true});
+
+document.querySelectorAll('.menu-item').forEach(item => {
+    let ot, ct;
+    item.addEventListener('mouseenter', () => {
+        clearTimeout(ct);
+        ot = setTimeout(() => {
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+        }, 80);
+    });
+    item.addEventListener('mouseleave', () => {
+        clearTimeout(ot);
+        ct = setTimeout(() => item.classList.remove('active'), 150);
+    });
+});
+
+document.getElementById('hamburger')?.addEventListener('click', function() {
+    this.classList.toggle('active');
+    document.getElementById('headerMenu')?.classList.toggle('open');
+});
+
+document.getElementById('accountBtn')?.addEventListener('click', function(e) {
+    e.stopPropagation();
+    const d = document.getElementById('accountDropdown');
+    d.style.display = d.style.display === 'none' ? 'block' : 'none';
+});
+document.addEventListener('click', () => {
+    const d = document.getElementById('accountDropdown');
+    if (d) d.style.display = 'none';
+});
+
+const cartSidebar = document.getElementById('cartSidebar');
+const cartOverlay = document.getElementById('cartOverlay');
+
+function openCart() {
+    cartSidebar?.classList.add('active');
+    cartOverlay?.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    renderCartSidebar();
+}
+function closeCart() {
+    cartSidebar?.classList.remove('active');
+    cartOverlay?.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+document.getElementById('cartToggle')?.addEventListener('click', openCart);
+document.getElementById('cartClose')?.addEventListener('click', closeCart);
+cartOverlay?.addEventListener('click', closeCart);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+
+function updateCartBadge() {
+    const count = Store.getCount();
+    const badge = document.getElementById('cartBadge');
+    const label = document.getElementById('cartCountLabel');
+    if (badge) {
+        badge.textContent = count;
+        badge.classList.toggle('visible', count > 0);
+    }
+    if (label) label.textContent = count;
+}
+
+function renderCartSidebar() {
+    const cart = Store.getCart();
+    const list = document.getElementById('cartItemsList');
+    const footer = document.getElementById('cartFooter');
+    if (!list) return;
+
+    if (cart.length === 0) {
+        if (footer) footer.style.display = 'none';
+        list.innerHTML = `<div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <h4>Giỏ hàng trống</h4>
+            <p>Hãy thêm sản phẩm yêu thích vào giỏ hàng</p>
+            <button class="btn-primary" onclick="closeCart()" style="margin-top:12px;cursor:pointer">TIẾP TỤC MUA SẮM</button>
+        </div>`;
+        return;
+    }
+
+    if (footer) footer.style.display = 'block';
+    const fmt = n => n.toLocaleString('vi') + 'đ';
+
+    list.innerHTML = cart.map(item => `
+        <div class="cart-item">
+            <img class="cart-item-img" src="${item.img || ''}"
+                 onerror="this.src='https://placehold.co/80x80/f0f0ee/999?text=?'" alt="${item.name}">
+            <div class="cart-item-info">
+                <p class="cart-item-brand">${item.brand || ''}</p>
+                <p class="cart-item-name">${item.name}</p>
+                <p class="cart-item-price">${fmt(item.price * item.qty)}</p>
+                <div class="cart-item-controls">
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="Store.updateQty(${item.id},-1);renderCartSidebar();updateCartBadge()">−</button>
+                        <span class="qty-value">${item.qty}</span>
+                        <button class="qty-btn" onclick="Store.updateQty(${item.id},1);renderCartSidebar();updateCartBadge()">+</button>
+                    </div>
+                    <button class="item-remove" onclick="Store.removeItem(${item.id});renderCartSidebar();updateCartBadge()">Xóa</button>
+                </div>
+            </div>
+        </div>`).join('');
+
+    const total = Store.getTotal();
+    const sub = document.getElementById('cartSubtotal');
+    const tot = document.getElementById('cartTotalDisplay');
+    if (sub) sub.textContent = fmt(total);
+    if (tot) tot.textContent = fmt(total);
+}
+
+const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); }});
+}, {threshold: 0.08});
+
+document.querySelectorAll('.reveal, .stagger').forEach(el => revealObserver.observe(el));
+
+window.showToast = function(msg, ms=2800) {
+    let t = document.getElementById('globalToast');
+    if (!t) {
+        t = document.createElement('div');
+        t.id = 'globalToast';
+        t.className = 'toast';
+        document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+};
+
+updateCartBadge();
+
+document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.add-to-cart-btn');
+    if (!btn) return;
+    e.preventDefault();
+
+    const variantId = btn.dataset.variantId;
+    if (!variantId) { showToast('Vui lòng chọn size và màu!'); return; }
+
+    fetch('/cart/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            [document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN']:
+             document.querySelector('meta[name="_csrf"]')?.content || ''
+        },
+        body: JSON.stringify({ productVariantId: parseInt(variantId), quantity: 1 })
+    })
+    .then(res => {
+        if (res.status === 403 || res.redirected) {
+            window.location.href = '/login';
+            return null;
+        }
+        return res.json();
+    })
+    .then(data => {
+        if (!data) return;
+        if (data.items) {
+            data.items.forEach(item => {
+                Store.addItem({
+                    id: item.id,
+                    name: item.productName,
+                    brand: '',
+                    price: item.price,
+                    img: item.imageUrl || '',
+                    color: item.colorName || ''
+                });
+            });
+        }
+        updateCartBadge();
+        renderCartSidebar();
+        openCart();
+        showToast('Đã thêm vào giỏ hàng!');
+    })
+    .catch(() => showToast('Có lỗi xảy ra. Vui lòng thử lại.'));
+});
+
+document.addEventListener('DOMContentLoaded', () => updateCartBadge());
+</script>
+</th:block>
+
+</html>

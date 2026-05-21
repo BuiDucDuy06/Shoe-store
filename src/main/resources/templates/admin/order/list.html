@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{admin/layout :: adminHead('Đơn hàng')}"></th:block></head>
+<body>
+<th:block th:replace="~{admin/layout :: sidebar('orders')}"></th:block>
+<main class="admin-main">
+  <div class="admin-topbar">
+    <div><p style="font-size:12px;color:var(--gray-mid);letter-spacing:2px;margin-bottom:4px">QUẢN LÝ</p><h1>ĐƠN HÀNG</h1></div>
+  </div>
+
+  <div class="flash-success" th:if="${success}" th:text="${success}"></div>
+
+  <!-- Status filter -->
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px">
+    <a th:href="@{/admin/orders}"
+       th:style="${selectedStatus == null} ? 'background:var(--accent);border-color:var(--accent)' : ''"
+       class="btn-outline" style="padding:8px 16px;font-size:12px">Tất cả</a>
+    <a th:each="s : ${ {'PENDING','CONFIRMED','SHIPPING','COMPLETED','CANCELLED'} }"
+       th:href="@{/admin/orders(status=${s})}"
+       th:text="${s}"
+       th:style="${selectedStatus == s} ? 'background:var(--accent);border-color:var(--accent);color:white' : ''"
+       class="btn-outline" style="padding:8px 16px;font-size:12px"></a>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>ĐƠN HÀNG (<span th:text="${orders.totalElements}">0</span>)</h3>
+    </div>
+    <table class="admin-table">
+      <thead>
+        <tr><th>#</th><th>KHÁCH HÀNG</th><th>TỔNG TIỀN</th><th>THANH TOÁN</th><th>TRẠNG THÁI</th><th>NGÀY ĐẶT</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="o : ${orders.content}">
+          <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="'#'+${o.id}"
+                 style="color:var(--accent);text-decoration:none;font-weight:700"></a></td>
+          <td th:text="${o.userFullName}"></td>
+          <td style="font-weight:700;color:var(--accent)"
+              th:text="${#numbers.formatDecimal(o.total,1,'COMMA',0,'POINT')} + 'đ'"></td>
+          <td style="color:var(--gray-mid)" th:text="${o.paymentMethodName}"></td>
+          <td><span class="status-badge"
+                    th:classappend="${o.status == 'PENDING'}    ? 'status-pending'   :
+                                     (${o.status == 'COMPLETED'} ? 'status-completed' :
+                                     (${o.status == 'CANCELLED'} ? 'status-cancelled' :
+                                     (${o.status == 'SHIPPING'}  ? 'status-shipping'  : 'status-confirmed')))"
+                    th:text="${o.status}"></span></td>
+          <td style="color:var(--gray-mid)"
+              th:text="${#temporals.format(o.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+          <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn-outline" style="padding:7px 14px;font-size:12px">Chi tiết</a></td>
+        </tr>
+        <tr th:if="${orders.totalElements == 0}">
+          <td colspan="7" style="text-align:center;color:var(--gray-mid);padding:48px">Không có đơn hàng nào</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination" th:if="${orders.totalPages > 1}">
+    <a th:each="i : ${#numbers.sequence(0, orders.totalPages-1)}"
+       th:href="@{/admin/orders(page=${i},status=${selectedStatus})}"
+       th:text="${i+1}"
+       th:classappend="${i == orders.number} ? 'active-page'"></a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{admin/layout :: adminHead('Sản phẩm')}"></th:block></head>
+<body>
+<th:block th:replace="~{admin/layout :: sidebar('products')}"></th:block>
+<main class="admin-main">
+  <div class="admin-topbar">
+    <div>
+      <p style="font-size:12px;color:var(--gray-mid);letter-spacing:2px;margin-bottom:4px">QUẢN LÝ</p>
+      <h1>SẢN PHẨM</h1>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <form th:action="@{/admin/products}" method="get" style="display:flex;gap:8px">
+        <input name="keyword" th:value="${keyword}" placeholder="Tìm kiếm..." class="form-control"
+               style="width:240px;padding:10px 14px"/>
+        <button type="submit" class="btn-outline" style="padding:10px 16px">🔍</button>
+        <a th:if="${keyword}" th:href="@{/admin/products}" class="btn-outline" style="padding:10px 16px">✕</a>
+      </form>
+      <a th:href="@{/admin/products/new}" class="btn-accent">+ Thêm sản phẩm</a>
+    </div>
+  </div>
+
+  <div class="flash-success" th:if="${success}" th:text="${success}"></div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>DANH SÁCH (<span th:text="${products.totalElements}">0</span>)</h3>
+    </div>
+    <table class="admin-table">
+      <thead>
+        <tr><th>ID</th><th>TÊN SẢN PHẨM</th><th>THƯƠNG HIỆU</th><th>DANH MỤC</th>
+            <th>GIÁ</th><th>TRẠNG THÁI</th><th>FLAGS</th><th>THAO TÁC</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${products.content}">
+          <td style="color:var(--gray-mid)" th:text="${p.id}"></td>
+          <td>
+            <a th:href="@{/product/{slug}(slug=${p.slug})}" target="_blank"
+               th:text="${p.name}" style="color:var(--white);text-decoration:none;font-weight:500"></a>
+          </td>
+          <td style="color:var(--gray-mid)" th:text="${p.brandName}"></td>
+          <td style="color:var(--gray-mid)" th:text="${p.categoryName}"></td>
+          <td style="color:var(--accent);font-weight:700"
+              th:text="${#numbers.formatDecimal(p.price,1,'COMMA',0,'POINT')} + 'đ'"></td>
+          <td>
+            <span class="status-badge"
+                  th:classappend="${p.status == 'ACTIVE'} ? 'status-active' : 'status-inactive'"
+                  th:text="${p.status}"></span>
+          </td>
+          <td>
+            <span th:if="${p.isHot}"      style="font-size:14px" title="Hot">🔥</span>
+            <span th:if="${p.isFeatured}" style="font-size:14px" title="Featured">⭐</span>
+            <span th:if="${p.isSale}"     style="font-size:14px" title="Sale">🏷️</span>
+          </td>
+          <td style="display:flex;gap:8px;flex-wrap:wrap">
+            <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" class="btn-outline" style="padding:7px 14px;font-size:12px">Sửa</a>
+            <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post"
+                  onsubmit="return confirm('Xóa sản phẩm này?')">
+              <button type="submit" class="btn-danger" style="padding:7px 14px;font-size:12px">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${products.totalElements == 0}">
+          <td colspan="8" style="text-align:center;color:var(--gray-mid);padding:48px">Không có sản phẩm nào</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" th:if="${products.totalPages > 1}">
+    <a th:href="@{/admin/products(page=${products.number-1},keyword=${keyword})}"
+       th:classappend="${products.first} ? 'disabled'" style="pointer-events:${products.first?'none':'auto'}">‹</a>
+    <a th:each="i : ${#numbers.sequence(0, products.totalPages-1)}"
+       th:href="@{/admin/products(page=${i},keyword=${keyword})}"
+       th:text="${i+1}"
+       th:classappend="${i == products.number} ? 'active-page'"></a>
+    <a th:href="@{/admin/products(page=${products.number+1},keyword=${keyword})}"
+       th:classappend="${products.last} ? 'disabled'" style="pointer-events:${products.last?'none':'auto'}">›</a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — MaxxSport Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/css/variables.css}"/>
+  <link rel="stylesheet" th:href="@{/css/base.css}"/>
+  <style>
+    body { background:var(--black-3); color:var(--white); display:flex; min-height:100vh; }
+
+    /*  SIDEBAR  */
+    .admin-sidebar {
+      width:230px; flex-shrink:0; background:var(--black);
+      border-right:1px solid rgba(255,255,255,0.06);
+      display:flex; flex-direction:column; position:fixed; height:100vh; overflow-y:auto;
+    }
+    .sidebar-brand {
+      padding:24px 20px; border-bottom:1px solid rgba(255,255,255,0.06);
+      font-family:var(--font-display); font-size:20px; letter-spacing:3px; color:var(--white);
+      text-decoration:none; display:block;
+    }
+    .sidebar-brand span { color:var(--accent); }
+    .sidebar-section { padding:16px 20px 8px; font-size:10px; letter-spacing:2px;
+                       color:var(--gray-mid); font-weight:600; }
+    .sidebar-link {
+      display:flex; align-items:center; gap:10px; padding:11px 20px;
+      color:rgba(255,255,255,0.55); text-decoration:none; font-size:14px; font-weight:500;
+      transition:color 0.2s, background 0.2s; border-left:2px solid transparent;
+    }
+    .sidebar-link:hover { color:var(--white); background:rgba(255,255,255,0.04); }
+    .sidebar-link.active { color:var(--white); border-left-color:var(--accent); background:rgba(255,69,0,0.08); }
+    .sidebar-link .icon { font-size:16px; width:20px; text-align:center; }
+
+    /*  MAIN  */
+    .admin-main { margin-left:230px; flex:1; padding:32px; min-height:100vh; }
+
+    /*  TOPBAR  */
+    .admin-topbar {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:32px;
+    }
+    .admin-topbar h1 { font-family:var(--font-display); font-size:36px; letter-spacing:2px; }
+    .topbar-right { display:flex; align-items:center; gap:12px; }
+    .admin-avatar {
+      width:36px; height:36px; background:var(--accent); border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-display); font-size:16px;
+    }
+
+    /*  STAT CARDS  */
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px; }
+    .stat-card {
+      background:var(--black-2); border-radius:var(--radius-lg);
+      padding:24px; border:1px solid rgba(255,255,255,0.06);
+      position:relative; overflow:hidden; transition:transform 0.2s;
+    }
+    .stat-card:hover { transform:translateY(-3px); }
+    .stat-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    }
+    .stat-card.orange::before { background:var(--accent); }
+    .stat-card.blue::before   { background:#3b82f6; }
+    .stat-card.green::before  { background:#10b981; }
+    .stat-card.purple::before { background:#8b5cf6; }
+    .stat-label { font-size:11px; letter-spacing:2px; color:var(--gray-mid); margin-bottom:12px; }
+    .stat-value { font-family:var(--font-display); font-size:40px; letter-spacing:1px; line-height:1; }
+    .stat-icon  { position:absolute; right:20px; top:20px; font-size:28px; opacity:0.15; }
+
+    /*  TABLE CARD  */
+    .admin-card {
+      background:var(--black-2); border-radius:var(--radius-lg);
+      border:1px solid rgba(255,255,255,0.06); overflow:hidden; margin-bottom:24px;
+    }
+    .admin-card-header {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:18px 24px; border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+    .admin-card-header h3 { font-family:var(--font-display); font-size:18px; letter-spacing:1px; }
+    .btn-sm-accent {
+      padding:7px 16px; background:var(--accent); color:var(--white);
+      border-radius:4px; font-size:12px; font-family:var(--font-display);
+      letter-spacing:1px; text-decoration:none; transition:background 0.2s;
+    }
+    .btn-sm-accent:hover { background:#e03a00; }
+    .btn-sm-outline {
+      padding:7px 16px; border:1px solid rgba(255,255,255,0.15); color:var(--white);
+      border-radius:4px; font-size:12px; font-family:var(--font-display);
+      letter-spacing:1px; text-decoration:none; transition:all 0.2s;
+    }
+    .btn-sm-outline:hover { border-color:var(--accent); color:var(--accent); }
+
+    /*  ADMIN TABLE  */
+    .admin-table { width:100%; border-collapse:collapse; }
+    .admin-table th {
+      padding:12px 20px; text-align:left; font-size:10px; letter-spacing:2px;
+      color:var(--gray-mid); font-weight:600; border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+    .admin-table td {
+      padding:14px 20px; font-size:14px; border-bottom:1px solid rgba(255,255,255,0.04);
+      color:rgba(255,255,255,0.8);
+    }
+    .admin-table tr:last-child td { border-bottom:none; }
+    .admin-table tr:hover td { background:rgba(255,255,255,0.02); }
+
+    /* STATUS BADGE */
+    .status-badge {
+      padding:4px 10px; border-radius:100px; font-size:11px; font-weight:700; letter-spacing:0.5px;
+    }
+    .status-pending   { background:rgba(245,158,11,0.15); color:#fbbf24; }
+    .status-completed { background:rgba(16,185,129,0.15); color:#34d399; }
+    .status-cancelled { background:rgba(239,68,68,0.15);  color:#f87171; }
+    .status-shipping  { background:rgba(59,130,246,0.15); color:#60a5fa; }
+    .status-confirmed { background:rgba(139,92,246,0.15); color:#a78bfa; }
+    .status-active    { background:rgba(16,185,129,0.15); color:#34d399; }
+    .status-inactive  { background:rgba(107,114,128,0.15); color:#9ca3af; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="admin-sidebar">
+  <a th:href="@{/admin}" class="sidebar-brand">MAXX<span>SPORT</span><br>
+    <span style="font-size:10px;letter-spacing:2px;color:var(--gray-mid);font-family:var(--font-body)">ADMIN PANEL</span>
+  </a>
+
+  <div class="sidebar-section">MENU</div>
+  <a th:href="@{/admin}"          class="sidebar-link active"><span class="icon">📊</span>Dashboard</a>
+  <a th:href="@{/admin/products}" class="sidebar-link"><span class="icon">👟</span>Sản phẩm</a>
+  <a th:href="@{/admin/orders}"   class="sidebar-link"><span class="icon">📦</span>Đơn hàng</a>
+  <a th:href="@{/admin/users}"    class="sidebar-link"><span class="icon">👥</span>Người dùng</a>
+
+  <div class="sidebar-section" style="margin-top:auto">KHÁC</div>
+  <a th:href="@{/}"               class="sidebar-link"><span class="icon">🌐</span>Xem trang chủ</a>
+  <form th:action="@{/logout}" method="post" style="padding:8px 20px 20px">
+    <button type="submit" style="background:none;color:rgba(255,255,255,0.45);font-size:14px;
+            font-family:var(--font-body);cursor:pointer;display:flex;align-items:center;gap:10px;
+            transition:color 0.2s;padding:0"
+            onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='rgba(255,255,255,0.45)'">
+      <span style="font-size:16px;width:20px;text-align:center">🚪</span>Đăng xuất
+    </button>
+  </form>
+</aside>
+
+<!-- MAIN -->
+<main class="admin-main">
+  <div class="admin-topbar">
+    <div>
+      <p style="font-size:12px;color:var(--gray-mid);letter-spacing:2px;margin-bottom:4px">TỔNG QUAN</p>
+      <h1>DASHBOARD</h1>
+    </div>
+    <div class="topbar-right">
+      <a th:href="@{/admin/products/new}" class="btn-sm-accent">+ Thêm sản phẩm</a>
+      <div class="admin-avatar">A</div>
+    </div>
+  </div>
+
+  <!-- Flash -->
+  <div th:if="${success}"
+       style="background:rgba(16,185,129,0.1);border-left:3px solid #10b981;
+              padding:12px 16px;border-radius:4px;margin-bottom:24px;font-size:14px;color:#34d399"
+       th:text="${success}"></div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card orange">
+      <p class="stat-label">TỔNG SẢN PHẨM</p>
+      <p class="stat-value" th:text="${totalProducts}">0</p>
+      <span class="stat-icon">👟</span>
+    </div>
+    <div class="stat-card blue">
+      <p class="stat-label">TỔNG ĐƠN HÀNG</p>
+      <p class="stat-value" th:text="${totalOrders}">0</p>
+      <span class="stat-icon">📦</span>
+    </div>
+    <div class="stat-card green">
+      <p class="stat-label">NGƯỜI DÙNG</p>
+      <p class="stat-value" th:text="${totalUsers}">0</p>
+      <span class="stat-icon">👥</span>
+    </div>
+    <div class="stat-card purple">
+      <p class="stat-label">SẢN PHẨM HOT</p>
+      <p class="stat-value" th:text="${#lists.size(hotProducts)}">0</p>
+      <span class="stat-icon">🔥</span>
+    </div>
+  </div>
+
+  <!-- RECENT ORDERS -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>ĐƠN HÀNG GẦN ĐÂY</h3>
+      <a th:href="@{/admin/orders}" class="btn-sm-outline">Xem tất cả</a>
+    </div>
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>#</th><th>KHÁCH HÀNG</th><th>TỔNG TIỀN</th><th>THANH TOÁN</th><th>TRẠNG THÁI</th><th>NGÀY</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="o : ${recentOrders}">
+          <td style="color:var(--gray-mid)">
+            <a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="'#' + ${o.id}"
+               style="color:var(--accent);text-decoration:none;font-weight:600"></a>
+          </td>
+          <td th:text="${o.userFullName}"></td>
+          <td style="font-weight:700;color:var(--accent)"
+              th:text="${#numbers.formatDecimal(o.total,1,'COMMA',0,'POINT')} + 'đ'"></td>
+          <td th:text="${o.paymentMethodName}" style="color:var(--gray-mid)"></td>
+          <td>
+            <span class="status-badge"
+                  th:classappend="${o.status == 'PENDING'}    ? 'status-pending'   :
+                                   (${o.status == 'COMPLETED'} ? 'status-completed' :
+                                   (${o.status == 'CANCELLED'} ? 'status-cancelled' :
+                                   (${o.status == 'SHIPPING'}  ? 'status-shipping'  : 'status-confirmed')))"
+                  th:text="${o.status}"></span>
+          </td>
+          <td style="color:var(--gray-mid)"
+              th:text="${#temporals.format(o.createdAt,'dd/MM/yyyy')}"></td>
+          <td>
+            <a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn-sm-outline" style="font-size:11px">Chi tiết</a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(recentOrders)}">
+          <td colspan="7" style="text-align:center;color:var(--gray-mid);padding:32px">Chưa có đơn hàng nào</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- HOT PRODUCTS -->
+  <div class="admin-card" th:if="${!#lists.isEmpty(hotProducts)}">
+    <div class="admin-card-header">
+      <h3>SẢN PHẨM HOT 🔥</h3>
+      <a th:href="@{/admin/products}" class="btn-sm-outline">Quản lý</a>
+    </div>
+    <table class="admin-table">
+      <thead><tr><th>SẢN PHẨM</th><th>THƯƠNG HIỆU</th><th>GIÁ</th><th>TRẠNG THÁI</th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${hotProducts}">
+          <td>
+            <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" th:text="${p.name}"
+               style="color:var(--white);text-decoration:none;font-weight:500"></a>
+          </td>
+          <td style="color:var(--gray-mid)" th:text="${p.brandName}"></td>
+          <td style="color:var(--accent);font-weight:700"
+              th:text="${#numbers.formatDecimal(p.price,1,'COMMA',0,'POINT')} + 'đ'"></td>
+          <td>
+            <span class="status-badge"
+                  th:classappend="${p.status == 'ACTIVE'} ? 'status-active' : 'status-inactive'"
+                  th:text="${p.status}"></span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+</body>
+</html>

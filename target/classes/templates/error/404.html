@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>404 — MaxxSport</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/css/variables.css}"/>
+  <link rel="stylesheet" th:href="@{/css/base.css}"/>
+</head>
+<body style="background:var(--black);min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center">
+  <div>
+    <div style="font-family:var(--font-display);font-size:clamp(100px,20vw,200px);color:rgba(255,255,255,0.05);
+                line-height:1;letter-spacing:8px">404</div>
+    <div style="margin-top:-40px">
+      <h1 style="font-family:var(--font-display);font-size:clamp(32px,5vw,56px);letter-spacing:3px;
+                 color:var(--white);margin-bottom:12px">TRANG KHÔNG TÌM THẤY</h1>
+      <p style="color:var(--gray-mid);font-size:15px;margin-bottom:32px" th:text="${message}">
+        Trang bạn tìm kiếm không tồn tại.</p>
+      <a th:href="@{/}" style="display:inline-block;padding:14px 40px;background:var(--accent);
+         color:var(--white);font-family:var(--font-display);font-size:16px;letter-spacing:2px;
+         border-radius:4px;text-decoration:none;transition:background 0.2s"
+         onmouseover="this.style.background='#e03a00'" onmouseout="this.style.background='var(--accent)'">
+        VỀ TRANG CHỦ
+      </a>
+    </div>
+  </div>
+</body>
+</html>

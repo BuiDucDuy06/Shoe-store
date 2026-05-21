@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Admin shared sidebar fragment -->
+<aside th:fragment="sidebar(active)" class="admin-sidebar">
+  <a th:href="@{/admin}" class="sidebar-brand">MAXX<span>SPORT</span><br>
+    <span style="font-size:10px;letter-spacing:2px;color:var(--gray-mid);font-family:var(--font-body)">ADMIN PANEL</span>
+  </a>
+  <div class="sidebar-section">MENU</div>
+  <a th:href="@{/admin}"          th:classappend="${active == 'dashboard'} ? ' active'" class="sidebar-link"><span class="icon">📊</span>Dashboard</a>
+  <a th:href="@{/admin/products}" th:classappend="${active == 'products'}  ? ' active'" class="sidebar-link"><span class="icon">👟</span>Sản phẩm</a>
+  <a th:href="@{/admin/orders}"   th:classappend="${active == 'orders'}    ? ' active'" class="sidebar-link"><span class="icon">📦</span>Đơn hàng</a>
+  <a th:href="@{/admin/users}"    th:classappend="${active == 'users'}     ? ' active'" class="sidebar-link"><span class="icon">👥</span>Người dùng</a>
+  <div class="sidebar-section" style="margin-top:auto">KHÁC</div>
+  <a th:href="@{/}" class="sidebar-link"><span class="icon">🌐</span>Xem trang chủ</a>
+  <form th:action="@{/logout}" method="post" style="padding:8px 20px 20px">
+    <button type="submit" style="background:none;color:rgba(255,255,255,0.45);font-size:14px;
+            font-family:var(--font-body);cursor:pointer;display:flex;align-items:center;gap:10px">
+      <span style="font-size:16px;width:20px;text-align:center">🚪</span>Đăng xuất
+    </button>
+  </form>
+</aside>
+
+<!-- Admin head fragment -->
+<th:block th:fragment="adminHead(pageTitle)">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title th:text="${pageTitle} + ' — MaxxSport Admin'">Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" th:href="@{/css/variables.css}"/>
+<link rel="stylesheet" th:href="@{/css/base.css}"/>
+<style>
+body{background:var(--black-3);color:var(--white);display:flex;min-height:100vh;margin:0}
+.admin-sidebar{width:230px;flex-shrink:0;background:var(--black);border-right:1px solid rgba(255,255,255,0.06);
+  display:flex;flex-direction:column;position:fixed;height:100vh;overflow-y:auto}
+.sidebar-brand{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.06);
+  font-family:var(--font-display);font-size:20px;letter-spacing:3px;color:var(--white);
+  text-decoration:none;display:block;line-height:1.4}
+.sidebar-brand span{color:var(--accent)}
+.sidebar-section{padding:16px 20px 8px;font-size:10px;letter-spacing:2px;color:var(--gray-mid);font-weight:600}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:11px 20px;
+  color:rgba(255,255,255,0.55);text-decoration:none;font-size:14px;font-weight:500;
+  transition:color 0.2s,background 0.2s;border-left:2px solid transparent}
+.sidebar-link:hover{color:var(--white);background:rgba(255,255,255,0.04)}
+.sidebar-link.active{color:var(--white);border-left-color:var(--accent);background:rgba(255,69,0,0.08)}
+.sidebar-link .icon{font-size:16px;width:20px;text-align:center}
+.admin-main{margin-left:230px;flex:1;padding:32px;min-height:100vh}
+.admin-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+.admin-topbar h1{font-family:var(--font-display);font-size:36px;letter-spacing:2px}
+.admin-card{background:var(--black-2);border-radius:var(--radius-lg);border:1px solid rgba(255,255,255,0.06);overflow:hidden;margin-bottom:24px}
+.admin-card-header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.admin-card-header h3{font-family:var(--font-display);font-size:18px;letter-spacing:1px}
+.admin-table{width:100%;border-collapse:collapse}
+.admin-table th{padding:12px 20px;text-align:left;font-size:10px;letter-spacing:2px;color:var(--gray-mid);font-weight:600;border-bottom:1px solid rgba(255,255,255,0.06)}
+.admin-table td{padding:14px 20px;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(255,255,255,0.8)}
+.admin-table tr:last-child td{border-bottom:none}
+.admin-table tr:hover td{background:rgba(255,255,255,0.02)}
+.btn-accent{padding:10px 20px;background:var(--accent);color:var(--white);border:none;
+  border-radius:4px;font-size:13px;font-family:var(--font-display);letter-spacing:1.5px;
+  text-decoration:none;cursor:pointer;transition:background 0.2s;display:inline-block}
+.btn-accent:hover{background:#e03a00}
+.btn-outline{padding:9px 18px;border:1px solid rgba(255,255,255,0.2);color:var(--white);
+  border-radius:4px;font-size:13px;font-family:var(--font-display);letter-spacing:1.5px;
+  text-decoration:none;cursor:pointer;transition:all 0.2s;display:inline-block;background:none}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{padding:9px 18px;border:1px solid rgba(239,68,68,0.4);color:#f87171;
+  border-radius:4px;font-size:13px;background:none;cursor:pointer;transition:all 0.2s;display:inline-block;font-family:var(--font-display)}
+.btn-danger:hover{background:rgba(239,68,68,0.1)}
+.status-badge{padding:4px 10px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:0.5px}
+.status-pending{background:rgba(245,158,11,0.15);color:#fbbf24}
+.status-completed{background:rgba(16,185,129,0.15);color:#34d399}
+.status-cancelled{background:rgba(239,68,68,0.15);color:#f87171}
+.status-shipping{background:rgba(59,130,246,0.15);color:#60a5fa}
+.status-confirmed{background:rgba(139,92,246,0.15);color:#a78bfa}
+.status-active{background:rgba(16,185,129,0.15);color:#34d399}
+.status-inactive{background:rgba(107,114,128,0.15);color:#9ca3af}
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gray-mid);margin-bottom:8px}
+.form-control{width:100%;padding:12px 16px;background:var(--black-3);
+  border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);
+  color:var(--white);font-size:14px;font-family:var(--font-body);
+  transition:border-color 0.2s;outline:none}
+.form-control:focus{border-color:var(--accent)}
+.form-control option{background:var(--black-2)}
+.flash-success{background:rgba(16,185,129,0.1);border-left:3px solid #10b981;
+  padding:12px 16px;border-radius:4px;margin-bottom:24px;font-size:14px;color:#34d399}
+.flash-error{background:rgba(239,68,68,0.1);border-left:3px solid #ef4444;
+  padding:12px 16px;border-radius:4px;margin-bottom:24px;font-size:14px;color:#f87171}
+.pagination{display:flex;gap:6px;margin-top:24px}
+.pagination a,.pagination span{padding:8px 14px;border:1px solid rgba(255,255,255,0.1);
+  border-radius:4px;font-size:13px;text-decoration:none;color:var(--white);transition:all 0.2s}
+.pagination a:hover{border-color:var(--accent);color:var(--accent)}
+.pagination .active-page{background:var(--accent);border-color:var(--accent)}
+</style>
+</th:block>
+</html>

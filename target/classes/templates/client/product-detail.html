@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><th:block th:replace="~{fragments :: head(${product.name})}"></th:block></head>
+<body>
+<th:block th:replace="~{fragments :: header}"></th:block>
+
+<div style="margin-top:var(--header-height);background:var(--white-soft);padding:var(--space-xl) 0;min-height:80vh">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav style="display:flex;gap:8px;align-items:center;margin-bottom:32px;font-size:13px;color:var(--gray-mid)">
+      <a th:href="@{/}" style="color:var(--gray-mid);text-decoration:none">Trang chủ</a>
+      <span>/</span>
+      <a th:href="@{/shop}" style="color:var(--gray-mid);text-decoration:none">Shop</a>
+      <span>/</span>
+      <span th:text="${product.name}" style="color:var(--black)"></span>
+    </nav>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start">
+
+      <!-- IMAGES -->
+      <div>
+        <div id="mainImg" style="background:#f0f0ee;border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:1/1;margin-bottom:12px">
+          <img th:if="${!#lists.isEmpty(product.images)}" th:src="${product.images[0].imageUrl}"
+               id="mainImgEl" th:alt="${product.name}"
+               style="width:100%;height:100%;object-fit:cover;transition:opacity 0.4s"
+               onerror="this.src='https://placehold.co/600x600/f0f0ee/999?text=?'"/>
+          <img th:unless="${!#lists.isEmpty(product.images)}"
+               src="https://placehold.co/600x600/f0f0ee/999?text=No+Image"
+               style="width:100%;height:100%;object-fit:cover"/>
+        </div>
+        <!-- Thumbnails -->
+        <div style="display:flex;gap:8px;overflow-x:auto" th:if="${#lists.size(product.images) > 1}">
+          <img th:each="img : ${product.images}"
+               th:src="${img.imageUrl}" th:alt="${product.name}"
+               onclick="document.getElementById('mainImgEl').src=this.src"
+               style="width:72px;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;
+                      border:2px solid transparent;transition:border-color 0.2s;flex-shrink:0"
+               onmouseover="this.style.borderColor='var(--accent)'"
+               onmouseout="this.style.borderColor='transparent'"/>
+        </div>
+      </div>
+
+      <!-- INFO -->
+      <div>
+        <p style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gray-mid);margin-bottom:8px"
+           th:text="${product.brandName}"></p>
+
+        <h1 style="font-family:var(--font-display);font-size:clamp(28px,4vw,44px);letter-spacing:1px;
+                   line-height:1.1;margin-bottom:16px" th:text="${product.name}"></h1>
+
+        <!-- Badges -->
+        <div style="display:flex;gap:8px;margin-bottom:20px">
+          <span class="product-badge hot"  th:if="${product.isHot}">HOT</span>
+          <span class="product-badge new"  th:if="${product.isFeatured}">FEATURED</span>
+          <span class="product-badge sale" th:if="${product.isSale}">SALE</span>
+        </div>
+
+        <!-- Price -->
+        <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:28px">
+          <span style="font-family:var(--font-display);font-size:40px;color:var(--accent)"
+                th:text="${#numbers.formatDecimal(product.priceSale ?: product.price,1,'COMMA',0,'POINT')} + 'đ'"></span>
+          <span th:if="${product.priceSale != null}"
+                style="font-size:18px;color:var(--gray-light);text-decoration:line-through"
+                th:text="${#numbers.formatDecimal(product.price,1,'COMMA',0,'POINT')} + 'đ'"></span>
+        </div>
+
+        <!-- Colors -->
+        <div style="margin-bottom:20px" th:if="${!#lists.isEmpty(product.variants)}">
+          <p style="font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:10px">MÀU SẮC</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="colorOptions">
+            <th:block th:each="v,vs : ${product.variants}">
+              <button th:if="${vs.index == 0 or (vs.index > 0 and v.colorId != product.variants[vs.index-1].colorId)}"
+                      class="color-dot"
+                      th:style="'width:28px;height:28px;background:' + (v.colorCode ?: '#ccc') + ';border:2px solid rgba(0,0,0,0.15)'"
+                      th:data-color-id="${v.colorId}"
+                      th:title="${v.colorName}"
+                      onclick="selectColor(this)"></button>
+            </th:block>
+          </div>
+        </div>
+
+        <!-- Sizes -->
+        <div style="margin-bottom:28px" th:if="${!#lists.isEmpty(product.variants)}">
+          <p style="font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:10px">SIZE</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="sizeOptions">
+            <button th:each="v : ${product.variants}"
+                    class="size-btn"
+                    th:data-variant-id="${v.id}"
+                    th:data-stock="${v.stock}"
+                    th:data-size="${v.sizeName}"
+                    th:text="${v.sizeName}"
+                    th:disabled="${v.stock == 0}"
+                    style="padding:10px 20px;border:1.5px solid rgba(0,0,0,0.2);border-radius:4px;
+                           font-size:14px;font-weight:600;background:var(--white);cursor:pointer;
+                           transition:all 0.2s;font-family:var(--font-body)"
+                    onclick="selectSize(this)"></button>
+          </div>
+          <p id="stockInfo" style="font-size:13px;color:var(--gray-mid);margin-top:8px"></p>
+        </div>
+
+        <!-- Add to cart -->
+        <div style="display:flex;gap:12px;margin-bottom:24px" sec:authorize="isAuthenticated()">
+          <div style="display:flex;align-items:center;background:#f0f0ee;border-radius:100px;overflow:hidden">
+            <button onclick="changeQty(-1)" style="width:40px;height:44px;background:none;font-size:20px;cursor:pointer">−</button>
+            <span id="qtyVal" style="min-width:40px;text-align:center;font-weight:700">1</span>
+            <button onclick="changeQty(1)"  style="width:40px;height:44px;background:none;font-size:20px;cursor:pointer">+</button>
+          </div>
+          <button id="addCartBtn" class="btn-primary add-to-cart-btn"
+                  style="flex:1;font-size:15px;padding:14px;cursor:pointer"
+                  data-variant-id="">
+            THÊM VÀO GIỎ
+          </button>
+        </div>
+
+        <div sec:authorize="!isAuthenticated()" style="margin-bottom:24px">
+          <a th:href="@{/login}" class="btn-primary"
+             style="display:block;text-align:center;font-size:15px;padding:14px">
+            ĐĂNG NHẬP ĐỂ MUA
+          </a>
+        </div>
+
+        <!-- Description -->
+        <div style="border-top:1px solid rgba(0,0,0,0.08);padding-top:24px;margin-top:8px">
+          <p style="font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:12px">MÔ TẢ SẢN PHẨM</p>
+          <p style="font-size:14px;line-height:1.8;color:var(--gray-mid)" th:text="${product.description}">
+            Chưa có mô tả</p>
+          <p style="margin-top:12px;font-size:12px;color:var(--gray-light)">
+            <span>👁 </span><span th:text="${product.viewCount}">0</span> lượt xem
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments :: cartSidebar}"></th:block>
+<th:block th:replace="~{fragments :: footer}"></th:block>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script th:inline="javascript">
+let selectedVariantId = null;
+let qty = 1;
+
+function selectSize(btn) {
+    document.querySelectorAll('.size-btn').forEach(b => {
+        b.style.background='var(--white)'; b.style.borderColor='rgba(0,0,0,0.2)'; b.style.color='var(--black)';
+    });
+    btn.style.background = 'var(--black)'; btn.style.borderColor = 'var(--black)'; btn.style.color = 'var(--white)';
+    selectedVariantId = btn.dataset.variantId;
+    document.getElementById('addCartBtn').dataset.variantId = selectedVariantId;
+    const stock = parseInt(btn.dataset.stock);
+    document.getElementById('stockInfo').textContent = stock > 0 ? `Còn ${stock} sản phẩm` : 'Hết hàng';
+}
+
+function selectColor(btn) {
+    document.querySelectorAll('#colorOptions .color-dot').forEach(b => b.style.outline = 'none');
+    btn.style.outline = '3px solid var(--accent)'; btn.style.outlineOffset = '3px';
+}
+
+function changeQty(delta) {
+    qty = Math.max(1, qty + delta);
+    document.getElementById('qtyVal').textContent = qty;
+}
+</script>
+</body>
+</html>

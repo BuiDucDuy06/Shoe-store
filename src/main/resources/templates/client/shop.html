@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments :: head('Shop')}"></th:block></head>
+<body>
+<th:block th:replace="~{fragments :: header}"></th:block>
+
+<!-- PAGE TITLE -->
+<div style="background:var(--black);padding:40px 0;margin-top:var(--header-height)">
+  <div class="container">
+    <span style="font-family:var(--font-display);font-size:11px;letter-spacing:3px;color:var(--accent)">BỘ SƯU TẬP</span>
+    <h1 style="font-family:var(--font-display);font-size:48px;color:var(--white);letter-spacing:2px;line-height:1">SHOP</h1>
+  </div>
+</div>
+
+<section class="products-section">
+  <div class="container">
+    <div style="display:flex;gap:var(--space-xl);align-items:flex-start">
+
+      <!-- SIDEBAR FILTER -->
+      <aside style="width:220px;flex-shrink:0;position:sticky;top:130px">
+        <div style="background:var(--white);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-sm)">
+          <h5 style="font-family:var(--font-display);font-size:13px;letter-spacing:2px;margin-bottom:16px">THƯƠNG HIỆU</h5>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <a th:href="@{/shop(categoryId=${selectedCategory},sortBy=${sortBy},dir=${dir})}"
+               th:classappend="${selectedBrand == null} ? ' fw-bold'"
+               style="font-size:14px;color:var(--gray-mid);text-decoration:none;transition:color 0.2s"
+               th:style="${selectedBrand == null} ? 'color:var(--black);font-weight:700' : 'color:var(--gray-mid)'">Tất cả</a>
+            <a th:each="b : ${brands}"
+               th:href="@{/shop(brandId=${b.id},categoryId=${selectedCategory},sortBy=${sortBy},dir=${dir})}"
+               th:text="${b.name}"
+               th:style="${selectedBrand == b.id} ? 'color:var(--black);font-weight:700' : 'color:var(--gray-mid)'"
+               style="font-size:14px;text-decoration:none;transition:color 0.2s"></a>
+          </div>
+
+          <hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin:20px 0"/>
+
+          <h5 style="font-family:var(--font-display);font-size:13px;letter-spacing:2px;margin-bottom:16px">DANH MỤC</h5>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <a th:href="@{/shop(brandId=${selectedBrand},sortBy=${sortBy},dir=${dir})}"
+               style="font-size:14px;text-decoration:none;transition:color 0.2s"
+               th:style="${selectedCategory == null} ? 'color:var(--black);font-weight:700' : 'color:var(--gray-mid)'">Tất cả</a>
+            <a th:each="c : ${categories}"
+               th:href="@{/shop(brandId=${selectedBrand},categoryId=${c.id},sortBy=${sortBy},dir=${dir})}"
+               th:text="${c.name}"
+               th:style="${selectedCategory == c.id} ? 'color:var(--black);font-weight:700' : 'color:var(--gray-mid)'"
+               style="font-size:14px;text-decoration:none;transition:color 0.2s"></a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <div style="flex:1;min-width:0">
+
+        <!-- Sort bar -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <p style="font-size:14px;color:var(--gray-mid)">
+            Hiển thị <strong th:text="${products.totalElements}">0</strong> sản phẩm
+          </p>
+          <form th:action="@{/shop}" method="get" style="display:flex;gap:8px;align-items:center">
+            <input type="hidden" name="brandId" th:value="${selectedBrand}"/>
+            <input type="hidden" name="categoryId" th:value="${selectedCategory}"/>
+            <select name="sortBy" onchange="this.form.submit()"
+                    style="padding:8px 12px;border:1px solid rgba(0,0,0,0.12);border-radius:var(--radius-sm);
+                           font-size:13px;font-family:var(--font-body);background:var(--white)">
+              <option value="createdAt" th:selected="${sortBy == 'createdAt'}">Mới nhất</option>
+              <option value="price"     th:selected="${sortBy == 'price'}">Giá</option>
+              <option value="viewCount" th:selected="${sortBy == 'viewCount'}">Phổ biến</option>
+            </select>
+            <select name="dir" onchange="this.form.submit()"
+                    style="padding:8px 12px;border:1px solid rgba(0,0,0,0.12);border-radius:var(--radius-sm);
+                           font-size:13px;font-family:var(--font-body);background:var(--white)">
+              <option value="desc" th:selected="${dir == 'desc'}">↓ Giảm</option>
+              <option value="asc"  th:selected="${dir == 'asc'}">↑ Tăng</option>
+            </select>
+          </form>
+        </div>
+
+        <!-- Flash -->
+        <div th:if="${success}"
+             style="background:#dcfce7;border-left:3px solid green;padding:12px 16px;margin-bottom:16px;font-size:14px;border-radius:4px"
+             th:text="${success}"></div>
+
+        <!-- Grid -->
+        <div class="product-grid" id="productGrid">
+          <div th:each="p : ${products.content}" class="product-card">
+            <div class="product-img">
+              <img th:if="${!#lists.isEmpty(p.images)}" th:src="${p.images[0].imageUrl}"
+                   class="img-main" th:alt="${p.name}"
+                   onerror="this.src='https://placehold.co/400x400/f0f0ee/999?text=?'"/>
+              <img th:unless="${!#lists.isEmpty(p.images)}"
+                   src="https://placehold.co/400x400/f0f0ee/999?text=?" class="img-main" th:alt="${p.name}"/>
+              <img th:if="${!#lists.isEmpty(p.images) and #lists.size(p.images) > 1}"
+                   th:src="${p.images[1].imageUrl}" class="img-hover" alt=""/>
+              <span class="product-badge new"  th:if="${p.isFeatured}">NEW</span>
+              <span class="product-badge hot"  th:if="${p.isHot}">HOT</span>
+              <span class="product-badge sale" th:if="${p.isSale}">SALE</span>
+              <button class="wishlist-btn">♡</button>
+              <button class="quick-add add-to-cart-btn"
+                      th:if="${!#lists.isEmpty(p.variants)}"
+                      th:data-variant-id="${p.variants[0].id}">+ THÊM VÀO GIỎ</button>
+              <a th:unless="${!#lists.isEmpty(p.variants)}"
+                 th:href="@{/product/{slug}(slug=${p.slug})}" class="quick-add">XEM CHI TIẾT</a>
+            </div>
+            <div class="product-info">
+              <p class="product-brand" th:text="${p.brandName}"></p>
+              <h4 class="product-name">
+                <a th:href="@{/product/{slug}(slug=${p.slug})}" th:text="${p.name}"
+                   style="color:inherit;text-decoration:none"></a>
+              </h4>
+              <div class="product-price">
+                <span class="price-current"
+                      th:text="${#numbers.formatDecimal(p.priceSale ?: p.price,1,'COMMA',0,'POINT')} + 'đ'"></span>
+                <span class="price-original" th:if="${p.priceSale != null}"
+                      th:text="${#numbers.formatDecimal(p.price,1,'COMMA',0,'POINT')} + 'đ'"></span>
+              </div>
+              <div class="product-colors">
+                <span th:each="v,vs : ${p.variants}" th:if="${vs.index < 5}"
+                      class="color-dot" th:style="'background:'+(v.colorCode ?: '#ccc')" th:title="${v.colorName}"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${products.totalElements == 0}" style="text-align:center;padding:80px 0">
+          <div style="font-size:48px;margin-bottom:16px">🔍</div>
+          <h3 style="font-family:var(--font-display);font-size:28px;margin-bottom:8px">Không tìm thấy sản phẩm</h3>
+          <p style="color:var(--gray-mid);margin-bottom:24px">Thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm</p>
+          <a th:href="@{/shop}" class="btn-primary" style="display:inline-block">XEM TẤT CẢ</a>
+        </div>
+
+        <!-- Pagination -->
+        <nav style="margin-top:48px;display:flex;justify-content:center;gap:6px" th:if="${products.totalPages > 1}">
+          <a th:href="@{/shop(page=${products.number - 1},brandId=${selectedBrand},categoryId=${selectedCategory},sortBy=${sortBy},dir=${dir})}"
+             th:classappend="${products.first} ? 'disabled'"
+             style="padding:10px 16px;border:1px solid rgba(0,0,0,0.15);border-radius:4px;font-size:14px;
+                    text-decoration:none;color:var(--black);transition:all 0.2s">‹</a>
+          <a th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+             th:href="@{/shop(page=${i},brandId=${selectedBrand},categoryId=${selectedCategory},sortBy=${sortBy},dir=${dir})}"
+             th:text="${i+1}"
+             th:style="${i == products.number} ? 'background:var(--black);color:white' : ''"
+             style="padding:10px 16px;border:1px solid rgba(0,0,0,0.15);border-radius:4px;font-size:14px;
+                    text-decoration:none;color:var(--black);transition:all 0.2s"></a>
+          <a th:href="@{/shop(page=${products.number + 1},brandId=${selectedBrand},categoryId=${selectedCategory},sortBy=${sortBy},dir=${dir})}"
+             th:classappend="${products.last} ? 'disabled'"
+             style="padding:10px 16px;border:1px solid rgba(0,0,0,0.15);border-radius:4px;font-size:14px;
+                    text-decoration:none;color:var(--black);transition:all 0.2s">›</a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</section>
+
+<th:block th:replace="~{fragments :: cartSidebar}"></th:block>
+<th:block th:replace="~{fragments :: footer}"></th:block>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script>
+const obs=new IntersectionObserver(e=>e.forEach(el=>{if(el.isIntersecting){el.target.classList.add('visible');obs.unobserve(el.target);}}),{threshold:0.06});
+document.querySelectorAll('.product-card').forEach((c,i)=>{c.style.transitionDelay=(i*0.06)+'s';obs.observe(c);});
+document.querySelectorAll('.wishlist-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.classList.toggle('active');b.textContent=b.classList.contains('active')?'♥':'♡';}));
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments :: head('Tìm kiếm: ' + ${keyword})}"></th:block></head>
+<body>
+<th:block th:replace="~{fragments :: header}"></th:block>
+
+<div style="margin-top:var(--header-height);background:var(--black);padding:40px 0">
+  <div class="container">
+    <span style="font-family:var(--font-display);font-size:12px;letter-spacing:3px;color:var(--accent)">KẾT QUẢ TÌM KIẾM</span>
+    <h1 style="font-family:var(--font-display);font-size:clamp(28px,5vw,56px);color:var(--white);
+               letter-spacing:2px;line-height:1;margin-top:4px">
+      "<span th:text="${keyword}"></span>"
+    </h1>
+    <p style="color:var(--gray-mid);font-size:14px;margin-top:8px">
+      <span th:text="${products.totalElements}"></span> sản phẩm được tìm thấy
+    </p>
+  </div>
+</div>
+
+<section class="products-section">
+  <div class="container">
+    <div class="product-grid" id="productGrid">
+      <div th:each="p : ${products.content}" class="product-card">
+        <div class="product-img">
+          <img th:if="${!#lists.isEmpty(p.images)}" th:src="${p.images[0].imageUrl}"
+               class="img-main" th:alt="${p.name}"
+               onerror="this.src='https://placehold.co/400x400/f0f0ee/999?text=?'"/>
+          <img th:unless="${!#lists.isEmpty(p.images)}"
+               src="https://placehold.co/400x400/f0f0ee/999?text=?" class="img-main" th:alt="${p.name}"/>
+          <span class="product-badge hot"  th:if="${p.isHot}">HOT</span>
+          <span class="product-badge sale" th:if="${p.isSale}">SALE</span>
+          <button class="wishlist-btn">♡</button>
+          <button class="quick-add add-to-cart-btn"
+                  th:if="${!#lists.isEmpty(p.variants)}"
+                  th:data-variant-id="${p.variants[0].id}">+ THÊM VÀO GIỎ</button>
+        </div>
+        <div class="product-info">
+          <p class="product-brand" th:text="${p.brandName}"></p>
+          <h4 class="product-name">
+            <a th:href="@{/product/{slug}(slug=${p.slug})}" th:text="${p.name}"
+               style="color:inherit;text-decoration:none"></a>
+          </h4>
+          <div class="product-price">
+            <span class="price-current"
+                  th:text="${#numbers.formatDecimal(p.priceSale ?: p.price,1,'COMMA',0,'POINT')} + 'đ'"></span>
+            <span class="price-original" th:if="${p.priceSale != null}"
+                  th:text="${#numbers.formatDecimal(p.price,1,'COMMA',0,'POINT')} + 'đ'"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${products.totalElements == 0}" style="text-align:center;padding:80px 0">
+      <div style="font-size:48px;margin-bottom:16px">🔍</div>
+      <h3 style="font-family:var(--font-display);font-size:28px;margin-bottom:8px">Không tìm thấy kết quả</h3>
+      <p style="color:var(--gray-mid);margin-bottom:24px">Thử tìm kiếm với từ khóa khác</p>
+      <a th:href="@{/shop}" class="btn-primary" style="display:inline-block">XEM TẤT CẢ SẢN PHẨM</a>
+    </div>
+  </div>
+</section>
+
+<th:block th:replace="~{fragments :: cartSidebar}"></th:block>
+<th:block th:replace="~{fragments :: footer}"></th:block>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script>
+const obs=new IntersectionObserver(e=>e.forEach(el=>{if(el.isIntersecting){el.target.classList.add('visible');obs.unobserve(el.target);}}),{threshold:0.06});
+document.querySelectorAll('.product-card').forEach((c,i)=>{c.style.transitionDelay=(i*0.06)+'s';obs.observe(c);});
+</script>
+</body>
+</html>

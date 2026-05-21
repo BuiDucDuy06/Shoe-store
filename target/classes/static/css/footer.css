@@ -1,0 +1,125 @@
+.footer {
+    background: var(--black);
+    color: var(--white);
+    padding: var(--space-xl) 0 0;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+/* BRAND COL */
+.footer-brand .logo-text {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.footer-brand p {
+    font-size: 14px;
+    color: var(--gray-light);
+    line-height: 1.7;
+    max-width: 280px;
+    margin-bottom: 20px;
+}
+
+/* SOCIAL */
+.social-links {
+    display: flex;
+    gap: 10px;
+}
+
+.social-link {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: background var(--duration) var(--ease),
+                transform 0.2s var(--ease);
+}
+
+.social-link:hover {
+    background: var(--accent);
+    transform: translateY(-3px);
+}
+
+/* LINK COLS */
+.footer-col h5 {
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 2.5px;
+    color: var(--white);
+    margin-bottom: 18px;
+}
+
+.footer-col ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-col li a {
+    font-size: 14px;
+    color: var(--gray-light);
+    transition: color var(--duration) var(--ease),
+                padding-left var(--duration) var(--ease);
+    display: inline-block;
+}
+
+.footer-col li a:hover {
+    color: var(--white);
+    padding-left: 5px;
+}
+
+/* BOTTOM */
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    font-size: 13px;
+    color: var(--gray-mid);
+}
+
+.footer-bottom-links {
+    display: flex;
+    gap: 20px;
+}
+
+.footer-bottom-links a {
+    color: var(--gray-mid);
+    transition: color var(--duration) var(--ease);
+}
+
+.footer-bottom-links a:hover {
+    color: var(--white);
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-lg);
+    }
+}
+
+@media (max-width: 600px) {
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+}

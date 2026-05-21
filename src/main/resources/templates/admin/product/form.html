@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{admin/layout :: adminHead('Form Sản phẩm')}"></th:block>
+  <style>
+    .admin-main {
+    box-sizing: border-box;
+    }
+*   {
+    box-sizing: border-box;
+    }
+    /* ---- VARIANT TABLE ---- */
+    .variant-table { width:100%; border-collapse:collapse; }
+    .variant-table th {
+      padding:10px 12px; font-size:10px; letter-spacing:2px;
+      color:var(--gray-mid); font-weight:600; text-align:left;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+    .variant-table td { padding:8px 12px; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .variant-table tr:last-child td { border-bottom:none; }
+    .variant-table input, .variant-table select {
+      background:var(--black-3); border:1px solid rgba(255,255,255,0.1);
+      border-radius:4px; color:var(--white); padding:7px 10px;
+      font-size:13px; font-family:var(--font-body); width:100%; outline:none;
+    }
+    .variant-table input:focus, .variant-table select:focus { border-color:var(--accent); }
+    .btn-remove-row {
+      background:rgba(239,68,68,0.1); color:#f87171; border:1px solid rgba(239,68,68,0.2);
+      border-radius:4px; padding:6px 10px; cursor:pointer; font-size:12px;
+      transition:all 0.2s; white-space:nowrap;
+    }
+    .btn-remove-row:hover { background:rgba(239,68,68,0.2); }
+    .btn-add-row {
+      background:rgba(255,255,255,0.05); color:var(--white);
+      border:1px dashed rgba(255,255,255,0.2); border-radius:4px;
+      padding:10px 20px; cursor:pointer; font-size:13px;
+      transition:all 0.2s; width:100%; margin-top:12px;
+    }
+    .btn-add-row:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* ---- IMAGE CARDS ---- */
+    .image-list { display:flex; flex-direction:column; gap:10px; }
+    .image-row {
+      display:flex; gap:10px; align-items:center;
+      background:rgba(255,255,255,0.03); border-radius:6px; padding:10px 12px;
+      border:1px solid rgba(255,255,255,0.06);
+    }
+    .image-preview {
+      width:56px; height:56px; border-radius:4px; object-fit:cover;
+      background:var(--black-3); flex-shrink:0; border:1px solid rgba(255,255,255,0.08);
+    }
+    .image-preview-placeholder {
+      width:56px; height:56px; border-radius:4px; background:var(--black-3);
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px; flex-shrink:0; border:1px solid rgba(255,255,255,0.08);
+    }
+    .image-row input[type=text] {
+      flex:1; background:var(--black-3); border:1px solid rgba(255,255,255,0.1);
+      border-radius:4px; color:var(--white); padding:8px 12px;
+      font-size:13px; font-family:var(--font-body); outline:none;
+    }
+    .image-row input[type=text]:focus { border-color:var(--accent); }
+
+    /* ---- COLOR PICKER ---- */
+    .color-option {
+      display:flex; align-items:center; gap:10px;
+      background:rgba(255,255,255,0.03); border-radius:6px; padding:10px 12px;
+      border:1px solid rgba(255,255,255,0.06); margin-bottom:8px;
+    }
+    .color-swatch { width:28px; height:28px; border-radius:50%; border:2px solid rgba(255,255,255,0.2); flex-shrink:0; }
+
+    /* ---- BRAND/CATEGORY QUICK ADD ---- */
+    .quick-add-wrap { display:flex; gap:8px; margin-top:8px; }
+    .quick-add-input {
+      flex:1; background:var(--black-3); border:1px solid rgba(255,255,255,0.1);
+      border-radius:4px; color:var(--white); padding:8px 12px;
+      font-size:13px; font-family:var(--font-body); outline:none;
+    }
+    .quick-add-input:focus { border-color:var(--accent); }
+    .btn-quick-add {
+      padding:8px 14px; background:var(--accent); color:white; border:none;
+      border-radius:4px; font-size:12px; cursor:pointer; white-space:nowrap;
+      transition:background 0.2s;
+    }
+    .btn-quick-add:hover { background:#e03a00; }
+
+    /* ---- TABS ---- */
+    .tab-nav { display:flex; gap:0; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:24px; }
+    .tab-btn {
+      padding:10px 20px; background:none; color:var(--gray-mid);
+      font-size:13px; font-family:var(--font-body); cursor:pointer;
+      border-bottom:2px solid transparent; transition:all 0.2s; margin-bottom:-1px;
+    }
+    .tab-btn.active { color:var(--white); border-bottom-color:var(--accent); }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+  </style>
+</head>
+<body>
+<th:block th:replace="~{admin/layout :: sidebar('products')}"></th:block>
+<main class="admin-main">
+
+  <!-- TOPBAR -->
+  <div class="admin-topbar">
+    <div style="display:flex;align-items:center;gap:16px">
+      <a th:href="@{/admin/products}" class="btn-outline" style="padding:9px 16px;font-size:13px">← Quay lại</a>
+      <div>
+        <p style="font-size:12px;color:var(--gray-mid);letter-spacing:2px;margin-bottom:4px">SẢN PHẨM</p>
+        <h1 th:text="${productId != null} ? 'CHỈNH SỬA SẢN PHẨM' : 'THÊM SẢN PHẨM MỚI'">FORM</h1>
+      </div>
+    </div>
+    <button type="submit" form="productForm" class="btn-accent" style="padding:12px 28px;font-size:15px">
+      💾 LƯU SẢN PHẨM
+    </button>
+  </div>
+
+  <form id="productForm"
+        th:action="${productId != null} ? @{/admin/products/{id}/edit(id=${productId})} : @{/admin/products/new}"
+        th:object="${product}" method="post">
+
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;min-width:0">
+
+      <!--  LEFT  -->
+      <div>
+
+        <!-- BASIC INFO -->
+        <div class="admin-card" style="padding:28px;margin-bottom:20px">
+          <h3 style="font-family:var(--font-display);font-size:16px;letter-spacing:1px;margin-bottom:24px">📝 THÔNG TIN CƠ BẢN</h3>
+
+          <div class="form-group">
+            <label class="form-label">TÊN SẢN PHẨM *</label>
+            <input type="text" th:field="*{name}" class="form-control" id="productName"
+                   placeholder="VD: Nike Air Zoom Pegasus 40"/>
+            <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"
+                  style="font-size:12px;color:var(--accent);margin-top:4px;display:block"></span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">SLUG (URL) — tự động tạo</label>
+              <input type="text" th:field="*{slug}" class="form-control" id="productSlug"
+                     placeholder="nike-air-zoom-pegasus-40"/>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">TRẠNG THÁI</label>
+              <select th:field="*{status}" class="form-control">
+                <option value="ACTIVE">✅ Đang bán</option>
+                <option value="INACTIVE">🚫 Ẩn</option>
+                <option value="OUT_OF_STOCK">📦 Hết hàng</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:16px;margin-bottom:0">
+            <label class="form-label">MÔ TẢ SẢN PHẨM</label>
+            <textarea th:field="*{description}" class="form-control" rows="4"
+                      placeholder="Mô tả chi tiết về chất liệu, công nghệ, phù hợp với..."></textarea>
+          </div>
+        </div>
+
+        <!-- TABS: VARIANTS / IMAGES -->
+        <div class="admin-card" style="padding:28px;margin-bottom:20px">
+          <div class="tab-nav">
+            <button type="button" class="tab-btn active" onclick="switchTab('variants', this)">👟 Biến thể (Size + Màu)</button>
+            <button type="button" class="tab-btn" onclick="switchTab('images', this)">🖼️ Hình ảnh</button>
+          </div>
+
+          <!-- VARIANTS TAB -->
+          <div id="tab-variants" class="tab-content active">
+            <p style="font-size:13px;color:var(--gray-mid);margin-bottom:16px">
+              Thêm từng biến thể sản phẩm (size + màu + số lượng + giá). Mỗi hàng là một biến thể.
+            </p>
+
+            <div style="overflow-x:auto">
+              <table class="variant-table">
+                <thead>
+                  <tr>
+                    <th>SIZE</th>
+                    <th>MÀU SẮC</th>
+                    <th style="min-width:80px">MÃ HEX</th>
+                    <th style="min-width:60px">TỒN KHO</th>
+                    <th style="min-width:120px">GIÁ (VNĐ)</th>
+                    <th style="min-width:120px">GIÁ SALE</th>
+                    <th style="min-width:100px">SKU</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="variantBody">
+                  <!-- Existing variants from DB -->
+                  <tr th:each="v,vs : ${existingVariants}" th:data-index="${vs.index}">
+                    <td>
+                      <select name="variants_sizeId" class="form-control">
+                        <option value="">-- Size --</option>
+                        <option th:each="s : ${sizes}" th:value="${s.id}"
+                                th:text="${s.value}"
+                                th:selected="${s.id == v.sizeId}"></option>
+                      </select>
+                    </td>
+                    <td>
+                      <select name="variants_colorId" class="form-control color-select" onchange="syncColor(this)">
+                        <option value="">-- Màu --</option>
+                        <option th:each="c : ${colors}" th:value="${c.id}"
+                                th:text="${c.name}"
+                                th:data-code="${c.code}"
+                                th:selected="${c.id == v.colorId}"></option>
+                      </select>
+                    </td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:6px">
+                        <span class="color-swatch" th:style="'background:' + (v.colorCode ?: '#ccc')"></span>
+                      </div>
+                    </td>
+                    <td><input type="number" name="variants_stock" th:value="${v.stock}" min="0" placeholder="0"/></td>
+                    <td><input type="number" name="variants_price" th:value="${v.price}" min="0" step="1000" placeholder="0"/></td>
+                    <td><input type="number" name="variants_priceSale" th:value="${v.priceSale}" min="0" step="1000" placeholder="Không sale"/></td>
+                    <td><input type="text"   name="variants_sku"   th:value="${v.sku}"   placeholder="SKU-001"/></td>
+                    <td><button type="button" class="btn-remove-row" onclick="removeRow(this)">✕ Xóa</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button type="button" class="btn-add-row" onclick="addVariantRow()">+ Thêm biến thể</button>
+
+            <div style="margin-top:20px;padding:16px;background:rgba(255,255,255,0.03);border-radius:6px;border:1px solid rgba(255,255,255,0.06)">
+              <p style="font-size:12px;color:var(--gray-mid);margin-bottom:8px">⚡ THÊM NHANH NHIỀU SIZE</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap" id="quickSizes">
+<button type="button" class="btn-outline" style="padding:6px 12px;font-size:12px"
+        th:each="s : ${sizes}" th:text="${s.value}"
+        th:data-size-id="${s.id}"
+        th:data-size-val="${s.value}"
+        onclick="quickAddSize(this.dataset.sizeId, this.dataset.sizeVal)"></button>
+              </div>
+            </div>
+          </div>
+a
+          <!-- IMAGES TAB -->
+          <div id="tab-images" class="tab-content">
+            <p style="font-size:13px;color:var(--gray-mid);margin-bottom:16px">
+              Nhập URL hình ảnh. Ảnh đầu tiên sẽ là ảnh chính. Bạn có thể dùng link từ Google Drive, Imgur, Cloudinary...
+            </p>
+
+            <div class="image-list" id="imageList">
+              <!-- Existing images -->
+              <div th:each="img,is : ${existingImages}" class="image-row">
+                <img th:src="${img.imageUrl}" class="image-preview"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+                     alt=""/>
+                <div class="image-preview-placeholder" style="display:none">🖼️</div>
+                <input type="text" name="imageUrls" th:value="${img.imageUrl}"
+                       placeholder="https://example.com/image.jpg"
+                       oninput="previewImage(this)"/>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;cursor:pointer">
+                  <input type="radio" name="mainImageIndex" th:value="${is.index}"
+                         th:checked="${img.isMain}" style="accent-color:var(--accent)"/>
+                  <span style="color:var(--gray-light)">Ảnh chính</span>
+                </label>
+                <button type="button" class="btn-remove-row" onclick="removeRow(this)">✕</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-add-row" onclick="addImageRow()">+ Thêm ảnh</button>
+
+            <div style="margin-top:16px;padding:14px;background:rgba(255,145,0,0.06);
+                        border-radius:6px;border:1px solid rgba(255,145,0,0.15)">
+              <p style="font-size:12px;color:var(--accent-2)">
+                💡 <strong>Mẹo:</strong> Upload ảnh lên
+                <a href="https://imgur.com" target="_blank" style="color:var(--accent-2)">Imgur.com</a> hoặc
+                <a href="https://cloudinary.com" target="_blank" style="color:var(--accent-2)">Cloudinary</a>
+                rồi copy link trực tiếp vào đây.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRICE -->
+        <div class="admin-card" style="padding:28px">
+          <h3 style="font-family:var(--font-display);font-size:16px;letter-spacing:1px;margin-bottom:24px">💰 GIÁ BÁN MẶC ĐỊNH</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div>
+              <label class="form-label">GIÁ GỐC (VNĐ) *</label>
+              <input type="number" th:field="*{price}" class="form-control" min="0" step="1000"
+                     placeholder="VD: 2990000"/>
+              <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}"
+                    style="font-size:12px;color:var(--accent);margin-top:4px;display:block"></span>
+            </div>
+            <div>
+              <label class="form-label">GIÁ SALE (VNĐ)</label>
+              <input type="number" th:field="*{priceSale}" class="form-control" min="0" step="1000"
+                     placeholder="Để trống nếu không sale"/>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--gray-mid);margin-top:8px">
+            * Giá này là giá hiển thị chung. Mỗi biến thể có thể có giá riêng ở tab Biến thể.
+          </p>
+        </div>
+      </div>
+
+      <!--  RIGHT  -->
+      <div>
+
+        <!-- CLASSIFICATION -->
+        <div class="admin-card" style="padding:24px;margin-bottom:16px">
+          <h3 style="font-family:var(--font-display);font-size:16px;letter-spacing:1px;margin-bottom:20px">📂 PHÂN LOẠI</h3>
+
+          <!-- Brand -->
+          <div class="form-group">
+            <label class="form-label">THƯƠNG HIỆU *</label>
+            <select th:field="*{brandId}" class="form-control" id="brandSelect">
+              <option value="">-- Chọn thương hiệu --</option>
+              <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}"></option>
+            </select>
+            <span th:if="${#fields.hasErrors('brandId')}" th:errors="*{brandId}"
+                  style="font-size:12px;color:var(--accent);margin-top:4px;display:block"></span>
+            <!-- Quick add brand -->
+            <div class="quick-add-wrap">
+              <input type="text" class="quick-add-input" id="newBrandName" placeholder="Tên thương hiệu mới..."/>
+              <button type="button" class="btn-quick-add" onclick="quickAddBrand()">+ Thêm</button>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="form-group">
+            <label class="form-label">DANH MỤC *</label>
+            <select th:field="*{categoryId}" class="form-control" id="categorySelect">
+              <option value="">-- Chọn danh mục --</option>
+              <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+            </select>
+            <span th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"
+                  style="font-size:12px;color:var(--accent);margin-top:4px;display:block"></span>
+            <div class="quick-add-wrap">
+              <input type="text" class="quick-add-input" id="newCategoryName" placeholder="Tên danh mục mới..."/>
+              <button type="button" class="btn-quick-add" onclick="quickAddCategory()">+ Thêm</button>
+            </div>
+          </div>
+
+          <!-- Gender + Age -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">GIỚI TÍNH</label>
+              <select th:field="*{gender}" class="form-control">
+                <option value="">Tất cả</option>
+                <option value="MALE">👨 Nam</option>
+                <option value="FEMALE">👩 Nữ</option>
+                <option value="UNISEX">⚡ Unisex</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">ĐỘ TUỔI</label>
+              <select th:field="*{ageGroup}" class="form-control">
+                <option value="">Tất cả</option>
+                <option value="ADULT">Người lớn</option>
+                <option value="KIDS">Trẻ em</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLAGS -->
+        <div class="admin-card" style="padding:24px;margin-bottom:16px">
+          <h3 style="font-family:var(--font-display);font-size:16px;letter-spacing:1px;margin-bottom:16px">🏷️ NHÃN</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px;
+                          background:rgba(255,255,255,0.03);border-radius:6px;border:1px solid rgba(255,255,255,0.06)">
+              <input type="checkbox" th:field="*{isHot}" style="width:18px;height:18px;accent-color:var(--accent)"/>
+              <span>🔥 HOT — Hiển thị trong mục Hot</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px;
+                          background:rgba(255,255,255,0.03);border-radius:6px;border:1px solid rgba(255,255,255,0.06)">
+              <input type="checkbox" th:field="*{isFeatured}" style="width:18px;height:18px;accent-color:var(--accent)"/>
+              <span>⭐ FEATURED — Trang chủ nổi bật</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px;
+                          background:rgba(255,255,255,0.03);border-radius:6px;border:1px solid rgba(255,255,255,0.06)">
+              <input type="checkbox" th:field="*{isSale}" style="width:18px;height:18px;accent-color:var(--accent)"/>
+              <span>🏷️ SALE — Hiển thị badge giảm giá</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- AVAILABLE COLORS (for variants) -->
+        <div class="admin-card" style="padding:24px;margin-bottom:16px">
+          <h3 style="font-family:var(--font-display);font-size:16px;letter-spacing:1px;margin-bottom:16px">🎨 MÀU SẮC CÓ SẴN</h3>
+          <div id="colorList">
+            <div th:each="c : ${colors}" class="color-option">
+              <span class="color-swatch" th:style="'background:' + ${c.code}"></span>
+              <span style="font-size:13px;flex:1" th:text="${c.name}"></span>
+              <span style="font-size:11px;color:var(--gray-mid)" th:text="${c.code}"></span>
+            </div>
+          </div>
+          <!-- Quick add color -->
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06)">
+            <p style="font-size:11px;color:var(--gray-mid);margin-bottom:8px;letter-spacing:1px">THÊM MÀU MỚI</p>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="text" class="quick-add-input" id="newColorName" placeholder="Tên màu (VD: Đỏ)"/>
+              <input type="color" id="newColorPicker" value="#ff4500"
+                     style="width:40px;height:36px;border:1px solid rgba(255,255,255,0.1);
+                            border-radius:4px;background:none;cursor:pointer;padding:2px"/>
+              <button type="button" class="btn-quick-add" onclick="quickAddColor()">+ Thêm</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAVE -->
+        <div style="display:flex;gap:12px">
+          <button type="submit" class="btn-accent" style="flex:1;padding:14px;font-size:15px">
+            💾 LƯU SẢN PHẨM
+          </button>
+          <a th:href="@{/admin/products}" class="btn-outline" style="padding:14px 20px">Huỷ</a>
+        </div>
+      </div>
+    </div>
+  </form>
+</main>
+
+<script th:inline="javascript">
+const sizes  = /*[[${sizes}]]*/ [];
+const colors = /*[[${colors}]]*/ [];
+let variantCount = [[${existingVariants != null ? existingVariants.size() : 0}]];
+
+// ---- TABS ----
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ---- SLUG AUTO-GENERATE ----
+document.getElementById('productName')?.addEventListener('input', function() {
+    const slug = document.getElementById('productSlug');
+    if (!slug.dataset.edited) {
+        slug.value = this.value.toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+            .replace(/đ/g,'d').replace(/[^a-z0-9\s-]/g,'')
+            .replace(/\s+/g,'-').replace(/-+/g,'-').trim();
+    }
+});
+document.getElementById('productSlug')?.addEventListener('input', function() {
+    this.dataset.edited = 'true';
+});
+
+// ---- ADD VARIANT ROW ----
+function addVariantRow(sizeId, sizeVal) {
+    const tbody = document.getElementById('variantBody');
+    const idx = variantCount++;
+
+    const sizeOpts = sizes.map(s =>
+        `<option value="${s.id}" ${s.id == sizeId ? 'selected' : ''}>${s.value}</option>`
+    ).join('');
+
+    const colorOpts = colors.map(c =>
+        `<option value="${c.id}" data-code="${c.code}">${c.name}</option>`
+    ).join('');
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td>
+          <select name="variants_sizeId" class="form-control">
+            <option value="">-- Size --</option>${sizeOpts}
+          </select>
+        </td>
+        <td>
+          <select name="variants_colorId" class="form-control color-select" onchange="syncColor(this)">
+            <option value="">-- Màu --</option>${colorOpts}
+          </select>
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="color-swatch" id="swatch-${idx}" style="background:#ccc"></span>
+          </div>
+        </td>
+        <td><input type="number" name="variants_stock"     value="10" min="0" placeholder="0"/></td>
+        <td><input type="number" name="variants_price"     value=""   min="0" step="1000" placeholder="0"/></td>
+        <td><input type="number" name="variants_priceSale" value=""   min="0" step="1000" placeholder="Không sale"/></td>
+        <td><input type="text"   name="variants_sku"       value=""   placeholder="SKU-${String(idx).padStart(3,'0')}"/></td>
+        <td><button type="button" class="btn-remove-row" onclick="removeRow(this)">✕ Xóa</button></td>
+    `;
+    tbody.appendChild(tr);
+
+    // store swatch ref on the select
+    const select = tr.querySelector('.color-select');
+    const swatch = tr.querySelector('.color-swatch');
+    select._swatch = swatch;
+}
+
+function quickAddSize(sizeId, sizeVal) {
+    addVariantRow(sizeId, sizeVal);
+}
+
+function syncColor(select) {
+    const opt = select.options[select.selectedIndex];
+    const code = opt.dataset.code || '#ccc';
+    const row = select.closest('tr');
+    const swatch = row.querySelector('.color-swatch');
+    if (swatch) swatch.style.background = code;
+}
+
+function removeRow(btn) {
+    btn.closest('tr, .image-row').remove();
+}
+
+// ---- ADD IMAGE ROW ----
+let imageCount = [[${existingImages != null ? existingImages.size() : 0}]];
+function addImageRow() {
+    const list = document.getElementById('imageList');
+    const idx = imageCount++;
+    const div = document.createElement('div');
+    div.className = 'image-row';
+    div.innerHTML = `
+        <div class="image-preview-placeholder">🖼️</div>
+        <input type="text" name="imageUrls" placeholder="https://example.com/image.jpg"
+               oninput="previewImage(this)"/>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;cursor:pointer">
+          <input type="radio" name="mainImageIndex" value="${idx}" style="accent-color:var(--accent)"/>
+          <span style="color:var(--gray-light)">Ảnh chính</span>
+        </label>
+        <button type="button" class="btn-remove-row" onclick="removeRow(this)">✕</button>
+    `;
+    list.appendChild(div);
+}
+
+function previewImage(input) {
+    const row = input.closest('.image-row');
+    let img = row.querySelector('.image-preview');
+    let placeholder = row.querySelector('.image-preview-placeholder');
+    const url = input.value.trim();
+
+    if (!url) return;
+    if (!img) {
+        img = document.createElement('img');
+        img.className = 'image-preview';
+        img.onerror = () => { img.style.display='none'; placeholder.style.display='flex'; };
+        img.onload  = () => { img.style.display='block'; placeholder.style.display='none'; };
+        row.insertBefore(img, input);
+        if (placeholder) placeholder.style.display = 'none';
+    }
+    img.src = url;
+    img.style.display = 'block';
+    if (placeholder) placeholder.style.display = 'none';
+}
+
+// ---- QUICK ADD BRAND ----
+function quickAddBrand() {
+    const name = document.getElementById('newBrandName').value.trim();
+    if (!name) { alert('Nhập tên thương hiệu'); return; }
+
+    fetch('/admin/api/brands', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ name })
+    })
+    .then(r => r.json())
+    .then(brand => {
+        const sel = document.getElementById('brandSelect');
+        const opt = new Option(brand.name, brand.id, true, true);
+        sel.add(opt);
+        document.getElementById('newBrandName').value = '';
+        showNotice('✅ Đã thêm thương hiệu: ' + brand.name);
+    })
+    .catch(() => alert('Lỗi khi thêm thương hiệu'));
+}
+
+// ---- QUICK ADD CATEGORY ----
+function quickAddCategory() {
+    const name = document.getElementById('newCategoryName').value.trim();
+    if (!name) { alert('Nhập tên danh mục'); return; }
+
+    fetch('/admin/api/categories', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ name })
+    })
+    .then(r => r.json())
+    .then(cat => {
+        const sel = document.getElementById('categorySelect');
+        const opt = new Option(cat.name, cat.id, true, true);
+        sel.add(opt);
+        document.getElementById('newCategoryName').value = '';
+        showNotice('✅ Đã thêm danh mục: ' + cat.name);
+    })
+    .catch(() => alert('Lỗi khi thêm danh mục'));
+}
+
+// ---- QUICK ADD COLOR ----
+function quickAddColor() {
+    const name = document.getElementById('newColorName').value.trim();
+    const code = document.getElementById('newColorPicker').value;
+    if (!name) { alert('Nhập tên màu'); return; }
+
+    fetch('/admin/api/colors', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ name, code })
+    })
+    .then(r => r.json())
+    .then(color => {
+        // Add to color list display
+        const list = document.getElementById('colorList');
+        const div = document.createElement('div');
+        div.className = 'color-option';
+        div.innerHTML = `<span class="color-swatch" style="background:${color.code}"></span>
+                         <span style="font-size:13px;flex:1">${color.name}</span>
+                         <span style="font-size:11px;color:var(--gray-mid)">${color.code}</span>`;
+        list.appendChild(div);
+
+        // Add to variant color selects
+        document.querySelectorAll('select[name="variants_colorId"]').forEach(sel => {
+            sel.add(new Option(color.name, color.id));
+        });
+
+        document.getElementById('newColorName').value = '';
+        showNotice('✅ Đã thêm màu: ' + color.name);
+    })
+    .catch(() => alert('Lỗi khi thêm màu'));
+}
+
+function showNotice(msg) {
+    const n = document.createElement('div');
+    n.style.cssText = 'position:fixed;bottom:24px;right:24px;background:var(--black-2);' +
+        'color:var(--white);padding:12px 20px;border-radius:8px;font-size:14px;' +
+        'border-left:3px solid var(--accent);z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.4)';
+    n.textContent = msg;
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 3000);
+}
+</script>
+</body>
+</html>

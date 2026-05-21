@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments :: head('Đăng ký')}"></th:block></head>
+<body style="background:var(--black);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 0">
+
+<div style="width:480px;max-width:96vw">
+  <div style="text-align:center;margin-bottom:32px">
+    <a th:href="@{/}" style="font-family:var(--font-display);font-size:32px;letter-spacing:4px;
+       color:var(--white);text-decoration:none">MAXX<span style="color:var(--accent)">SPORT</span></a>
+    <p style="color:var(--gray-light);margin-top:8px;font-size:14px">Tạo tài khoản mới</p>
+  </div>
+
+  <div style="background:var(--black-2);border:1px solid rgba(255,255,255,0.07);
+              border-radius:var(--radius-lg);padding:40px;border-top:3px solid var(--accent)">
+    <form th:action="@{/register}" th:object="${register}" method="post">
+
+      <div th:if="${#fields.hasErrors('*')}"
+           style="background:rgba(255,69,0,0.1);border-left:3px solid var(--accent);
+                  padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13px;color:#ff8a65">
+        Vui lòng kiểm tra lại thông tin.
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gray-light);margin-bottom:8px">TÊN ĐĂNG NHẬP *</label>
+          <input type="text" th:field="*{username}" required
+                 style="width:100%;padding:12px;background:var(--black-3);border:1px solid rgba(255,255,255,0.08);
+                        border-radius:4px;color:var(--white);font-size:14px;outline:none"
+                 onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"/>
+          <span th:if="${#fields.hasErrors('username')}" th:errors="*{username}"
+                style="font-size:12px;color:var(--accent);margin-top:4px;display:block"></span>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gray-light);margin-bottom:8px">HỌ TÊN</label>
+          <input type="text" th:field="*{fullName}"
+                 style="width:100%;padding:12px;background:var(--black-3);border:1px solid rgba(255,255,255,0.08);
+                        border-radius:4px;color:var(--white);font-size:14px;outline:none"
+                 onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"/>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gray-light);margin-bottom:8px">EMAIL *</label>
+        <input type="email" th:field="*{email}" required
+               style="width:100%;padding:12px;background:var(--black-3);border:1px solid rgba(255,255,255,0.08);
+                      border-radius:4px;color:var(--white);font-size:14px;outline:none"
+               onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"/>
+        <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}"
+              style="font-size:12px;color:var(--accent);margin-top:4px;display:block"></span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gray-light);margin-bottom:8px">MẬT KHẨU *</label>
+          <input type="password" th:field="*{password}" required
+                 style="width:100%;padding:12px;background:var(--black-3);border:1px solid rgba(255,255,255,0.08);
+                        border-radius:4px;color:var(--white);font-size:14px;outline:none"
+                 onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"/>
+          <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}"
+                style="font-size:12px;color:var(--accent);margin-top:4px;display:block"></span>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gray-light);margin-bottom:8px">SỐ ĐIỆN THOẠI</label>
+          <input type="text" th:field="*{phone}"
+                 style="width:100%;padding:12px;background:var(--black-3);border:1px solid rgba(255,255,255,0.08);
+                        border-radius:4px;color:var(--white);font-size:14px;outline:none"
+                 onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"/>
+        </div>
+      </div>
+
+      <button type="submit"
+              style="width:100%;padding:14px;background:var(--accent);color:var(--white);border:none;
+                     font-family:var(--font-display);font-size:16px;letter-spacing:2px;
+                     border-radius:4px;cursor:pointer;transition:background 0.2s"
+              onmouseover="this.style.background='#e03a00'" onmouseout="this.style.background='var(--accent)'">TẠO TÀI KHOẢN</button>
+    </form>
+
+    <hr style="border:none;border-top:1px solid rgba(255,255,255,0.07);margin:24px 0"/>
+    <p style="text-align:center;font-size:14px;color:var(--gray-mid)">
+      Đã có tài khoản? <a th:href="@{/login}" style="color:var(--white);font-weight:600;text-decoration:none">Đăng nhập</a>
+    </p>
+  </div>
+</div>
+</body>
+</html>
